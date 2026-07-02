@@ -1,10 +1,16 @@
-"use client";
-import { FONT } from "@/styles/font";
-import { useState, useEffect, useRef } from "react";
-import styled, { keyframes } from "styled-components";
-import gsap from "gsap";
+'use client';
 
-/* ----------------- ANIMATIONS ----------------- */
+import { useState, useEffect, useRef } from 'react';
+import styled, { keyframes } from 'styled-components';
+import gsap from 'gsap';
+import DotField from './DotField';
+import HeroBand from './HeroBand';
+
+// Replace with your actual font import: import { FONT } from '@/styles/font';
+const FONT = { oktaNeue: 'sans-serif', alphaLyrae: 'sans-serif' };
+
+/* ─── ANIMATIONS ─────────────────────────────────────────────── */
+
 const drawBody = (length: number) => keyframes`
   0%   { stroke-dashoffset: ${length}; }
   40%  { stroke-dashoffset: 0; }
@@ -21,7 +27,8 @@ const drawHead = (length: number) => keyframes`
   100% { stroke-dashoffset: ${length}; }
 `;
 
-/* ----------------- STYLED COMPONENTS ----------------- */
+/* ─── STYLED COMPONENTS ──────────────────────────────────────── */
+
 const HeroSection = styled.section`
   width: 100%;
   padding: 40px 10px 40px;
@@ -30,15 +37,27 @@ const HeroSection = styled.section`
   overflow: hidden;
 `;
 
-const VideoBackground = styled.video`
+const BandLayer = styled(HeroBand)`
   position: absolute;
-  top: 0;
+  mix-blend-mode: screen;
+  bottom: 0;
   left: 0;
+  right: 0;
+  height: 150%;
+  pointer-events: none;
+  z-index: 1;
+`;
+
+const BottomFadeSvg = styled.svg`
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0.5;
-  z-index: 0;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
 `;
 
 const HeroContainer = styled.div`
@@ -46,7 +65,7 @@ const HeroContainer = styled.div`
   height: 100dvh;
   margin: 0 auto;
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -68,7 +87,6 @@ const TitleWrapper = styled.div`
 const MuktobatSpan = styled.span`
   position: relative;
   display: inline-block;
-
   &::after {
     content: '';
     position: absolute;
@@ -76,9 +94,8 @@ const MuktobatSpan = styled.span`
     bottom: -10px;
     width: 100%;
     height: 13px;
-    background: 
-      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 163 13" fill="none"><path d="M0.0511627 5.19694C48.8545 2.69694 149.579 -1.30306 162.051 2.69694 M24.4528 11.6968C59.3608 10.0301 131.956 7.19678 143.072 9.19678" stroke="%23FFEEED" strokeWidth="2"/></svg>') no-repeat;
-    background-size: 100% 100%, 100% 100%;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 163 13" fill="none"><path d="M0.0511627 5.19694C48.8545 2.69694 149.579 -1.30306 162.051 2.69694 M24.4528 11.6968C59.3608 10.0301 131.956 7.19678 143.072 9.19678" stroke="%23FFEEED" strokeWidth="2"/></svg>') no-repeat;
+    background-size: 100% 100%;
   }
 `;
 
@@ -146,12 +163,7 @@ const ButtonIcon = styled.div`
   background: #ff5948;
   width: 56px;
   height: 56px;
-
-  svg {
-    width: 24px;
-    height: 24px;
-    color: #fff;
-  }
+  svg { width: 24px; height: 24px; color: #fff; }
 `;
 
 const VerticalDivider = styled.div`
@@ -159,8 +171,8 @@ const VerticalDivider = styled.div`
   height: 56px;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.3) 0,
-    rgba(255, 255, 255, 0.3) 12px,
+    rgba(255,255,255,0.3) 0,
+    rgba(255,255,255,0.3) 12px,
     transparent 12px,
     transparent 20px
   );
@@ -173,6 +185,8 @@ const ExperienceBox = styled.div`
 `;
 
 const CounterNumber = styled.div`
+display: flex;
+gap: 32px;
   color: #fff;
   font-family: ${FONT.alphaLyrae};
   font-size: 64px;
@@ -182,37 +196,40 @@ const CounterNumber = styled.div`
 `;
 
 const CounterLabel = styled.div`
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255,255,255,0.9);
   font-family: ${FONT.oktaNeue};
   font-size: 24px;
   font-weight: 400;
   line-height: 24px;
 `;
 
-/* ----------------- SVG ARROW ----------------- */
+/* ─── SVG ARROW ──────────────────────────────────────────────── */
+
 const SvgWrapper = styled.div.withConfig({
-  shouldForwardProp: (prop) => !["bodyLength", "headLength"].includes(prop),
+  shouldForwardProp: (prop) => !['bodyLength', 'headLength'].includes(prop),
 }) <{ bodyLength: number; headLength: number }>`
-  position: absolute;
-  bottom: clamp(80px, 25vh, 230px);
-right: clamp(50px, 9vw, 110px);
+  // position: absolute;
+  // bottom: clamp(80px, 25vh, 230px);
+  // right: clamp(50px, 9vw, 110px);
+
+  -margin-bottom: 80px;
 
   .arrow-body {
     stroke: #FDF5FD;
     stroke-width: 2;
     fill: none;
-    stroke-dasharray: ${(props) => props.bodyLength};
-    stroke-dashoffset: ${(props) => props.bodyLength};
-    animation: ${(props) => drawBody(props.bodyLength)} 5s ease-in-out infinite;
+    stroke-dasharray: ${(p) => p.bodyLength};
+    stroke-dashoffset: ${(p) => p.bodyLength};
+    animation: ${(p) => drawBody(p.bodyLength)} 5s ease-in-out infinite;
   }
 
   .arrow-head {
     stroke: #FDF5FD;
     stroke-width: 2;
     fill: none;
-    stroke-dasharray: ${(props) => props.headLength};
-    stroke-dashoffset: ${(props) => props.headLength};
-    animation: ${(props) => drawHead(props.headLength)} 5s ease-in-out infinite;
+    stroke-dasharray: ${(p) => p.headLength};
+    stroke-dashoffset: ${(p) => p.headLength};
+    animation: ${(p) => drawHead(p.headLength)} 5s ease-in-out infinite;
   }
 `;
 
@@ -224,33 +241,22 @@ const SvgArrow = () => {
 
   useEffect(() => {
     if (!bodyRef.current || !headRef.current) return;
-
-    const bodyLen = bodyRef.current.getTotalLength();
-    const headLen = headRef.current.getTotalLength();
-
-    setBodyLength(bodyLen);
-    setHeadLength(headLen);
+    setBodyLength(bodyRef.current.getTotalLength());
+    setHeadLength(headRef.current.getTotalLength());
   }, []);
 
   return (
     <SvgWrapper bodyLength={bodyLength} headLength={headLength}>
       <svg xmlns="http://www.w3.org/2000/svg" width="134" height="130" viewBox="0 0 134 130" fill="none">
-        <path
-          ref={bodyRef}
-          className="arrow-body"
-          d="M102.555 1C102.555 1 145.93 41.6549 129.134 58.6398C119.019 68.8688 105.332 75.6186 93.8279 66.9876C86.8955 61.7863 82.7233 55.1583 87.4807 47.9068C92.0763 40.902 100.275 40.1955 108.109 43.1366C127.621 50.462 126.806 82.473 112.87 97.9938C98.0372 114.512 60.5046 113.199 53.7612 92.0311C51.4998 84.9325 50.2913 75.8004 56.5381 71.7578C62.9401 67.6146 70.9908 73.4838 73.9929 80.5031C77.5632 88.8509 71.7613 108.294 59.7117 118.665C42.2858 133.662 1 115.087 1 115.087"
-        />
-        <path
-          ref={headRef}
-          className="arrow-head"
-          d="M1 115.087L11.3142 129M1 115.087L15.2812 109.522"
-        />
+        <path ref={bodyRef} className="arrow-body" d="M102.555 1C102.555 1 145.93 41.6549 129.134 58.6398C119.019 68.8688 105.332 75.6186 93.8279 66.9876C86.8955 61.7863 82.7233 55.1583 87.4807 47.9068C92.0763 40.902 100.275 40.1955 108.109 43.1366C127.621 50.462 126.806 82.473 112.87 97.9938C98.0372 114.512 60.5046 113.199 53.7612 92.0311C51.4998 84.9325 50.2913 75.8004 56.5381 71.7578C62.9401 67.6146 70.9908 73.4838 73.9929 80.5031C77.5632 88.8509 71.7613 108.294 59.7117 118.665C42.2858 133.662 1 115.087 1 115.087" />
+        <path ref={headRef} className="arrow-head" d="M1 115.087L11.3142 129M1 115.087L15.2812 109.522" />
       </svg>
     </SvgWrapper>
   );
 };
 
-/* ----------------- DOWNLOAD ICON ----------------- */
+/* ─── DOWNLOAD ICON ──────────────────────────────────────────── */
+
 const DownloadIconSVG = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="17" viewBox="0 0 18 17" fill="none">
     <path d="M8.75 10.75L8.75 0.75M8.75 10.75C8.04977 10.75 6.74153 8.7557 6.25 8.25M8.75 10.75C9.45023 10.75 10.7585 8.7557 11.25 8.25" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -258,123 +264,105 @@ const DownloadIconSVG = () => (
   </svg>
 );
 
-/* ----------------- HERO COMPONENT ----------------- */
+/* ─── HERO COMPONENT ─────────────────────────────────────────── */
+
 const Hero = () => {
   const [count, setCount] = useState(0);
 
-  // Refs for the 4 SVGs
   const frontEndRef = useRef<SVGSVGElement>(null);
   const developerRef = useRef<SVGSVGElement>(null);
   const operRef = useRef<SVGSVGElement>(null);
   const perRef = useRef<SVGSVGElement>(null);
 
-  // Counter animation
   useEffect(() => {
     const duration = 2000;
     const target = 3;
     const steps = 60;
     const increment = target / steps;
     const stepDuration = duration / steps;
-
     let current = 0;
     const timer = setInterval(() => {
       current += increment;
-      if (current >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
+      if (current >= target) { setCount(target); clearInterval(timer); }
+      else setCount(Math.floor(current));
     }, stepDuration);
-
     return () => clearInterval(timer);
   }, []);
 
-  // Premium choreographed text animation
   useEffect(() => {
     if (!frontEndRef.current || !developerRef.current || !operRef.current || !perRef.current) return;
 
-    const tl = gsap.timeline({
-      repeat: -1,
-      defaults: { ease: "power3.out" }
-    });
+    const tl = gsap.timeline({ repeat: -1, defaults: { ease: 'power3.out' } });
 
-    // Set initial states
-    gsap.set([frontEndRef.current, developerRef.current, operRef.current, perRef.current], {
-      opacity: 0,
-      y: 30,
-    });
+    gsap.set([frontEndRef.current, developerRef.current, operRef.current, perRef.current], { opacity: 0, y: 30 });
 
-    // === ENTRANCE PHASE (0-4s) ===
-
-    // 1. FRONT-END - Fade up with slight scale
-    tl.to(frontEndRef.current, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      duration: 1,
-      ease: "power3.out",
-    }, 0);
-
-    // 2. DEVELOPER - Fade up with delay
-    tl.to(developerRef.current, {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      ease: "power3.out",
-    }, 0.3);
-
-    // 3. OPER (circle) - Elastic scale
+    tl.to(frontEndRef.current, { opacity: 1, y: 0, scale: 1, duration: 1 }, 0);
+    tl.to(developerRef.current, { opacity: 1, y: 0, duration: 1 }, 0.3);
     tl.fromTo(operRef.current,
-      {
-        opacity: 0,
-        scale: 0,
-        rotation: -180,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        rotation: 0,
-        duration: 1.2,
-        ease: "elastic.out(1, 0.6)",
-      },
+      { opacity: 0, scale: 0, rotation: -180 },
+      { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)' },
       0.6
     );
-
-    // 4. PER - Fade up with bounce
-    tl.to(perRef.current, {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      ease: "back.out(1.4)",
-    }, 0.9);
-
-    // === HOLD VISIBLE (4-10s) ===
+    tl.to(perRef.current, { opacity: 1, y: 0, duration: 1, ease: 'back.out(1.4)' }, 0.9);
     tl.to({}, { duration: 6 });
-
-    // === EXIT PHASE (10-11s) ===
     tl.to([frontEndRef.current, developerRef.current, operRef.current, perRef.current], {
-      opacity: 0,
-      y: -20,
-      duration: 1,
-      ease: "power2.in",
-      stagger: 0.1,
+      opacity: 0, y: -20, duration: 1, ease: 'power2.in', stagger: 0.1,
     });
-
-    // === REST PERIOD (11-13s) ===
     tl.to({}, { duration: 2 });
 
-    return () => {
-      tl.kill();
-    };
+    return () => { tl.kill(); };
   }, []);
 
   return (
     <HeroSection>
-      <VideoBackground autoPlay loop muted playsInline>
-        <source src="/bgVideo.mp4" type="video/mp4" />
-      </VideoBackground>
+
+      <DotField
+        dotRadius={1.5}
+        dotSpacing={14}
+        cursorRadius={500}
+        cursorForce={0.1}
+        bulgeOnly={true}
+        bulgeStrength={67}
+        glowRadius={160}
+        sparkle={false}
+        waveAmplitude={0}
+        gradientFrom="rgba(255, 89, 72, 0.35)"
+        gradientTo="rgba(255, 140, 100, 0.20)"
+      />
+
+      <BandLayer
+        color="#ff5948"
+        speed={0.2}
+        frequency={1}
+        bandWidth={0.14}
+        rotation={90}
+        fadeTop={0.75}
+        iterations={1}
+        intensity={1.25}
+        scale={1}
+        warpStrength={1}
+        yOffset={0.3}
+        mouseInfluence={0.3}
+      />
+
+      <BottomFadeSvg preserveAspectRatio="none" viewBox="0 0 1 1">
+        <defs>
+          <linearGradient id="hero-bottom-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e1e1e" stopOpacity="0" />
+            <stop offset="50%" stopColor="#1e1e1e" stopOpacity="0" />
+            <stop offset="60%" stopColor="#1e1e1e" stopOpacity="0.03" />
+            <stop offset="68%" stopColor="#1e1e1e" stopOpacity="0.1" />
+            <stop offset="74%" stopColor="#1e1e1e" stopOpacity="0.22" />
+            <stop offset="80%" stopColor="#1e1e1e" stopOpacity="0.38" />
+            <stop offset="85%" stopColor="#1e1e1e" stopOpacity="0.55" />
+            <stop offset="90%" stopColor="#1e1e1e" stopOpacity="0.72" />
+            <stop offset="94%" stopColor="#1e1e1e" stopOpacity="0.87" />
+            <stop offset="97%" stopColor="#1e1e1e" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#1e1e1e" stopOpacity="1" />
+          </linearGradient>
+        </defs>
+        <rect width="1" height="1" fill="url(#hero-bottom-fade)" />
+      </BottomFadeSvg>
 
       <HeroContainer>
         <TitleWrapper>
@@ -384,15 +372,7 @@ const Hero = () => {
         </TitleWrapper>
 
         <MainHeading>
-          {/* FRONT-END SVG */}
-          <AnimatedSVG
-            ref={frontEndRef}
-            xmlns="http://www.w3.org/2000/svg"
-            width="871"
-            height="120"
-            viewBox="0 0 871 120"
-            fill="none"
-          >
+          <AnimatedSVG ref={frontEndRef} xmlns="http://www.w3.org/2000/svg" width="871" height="120" viewBox="0 0 871 120" fill="none">
             <path d="M76.2364 2.60163V15.6098H15.4423V52.3577H68.4339V65.3659H15.4423V117.398H0V2.60163H76.2364Z" fill="white" />
             <path d="M169.89 104.553H179.643V117.398H160.299L130.39 71.5447H102.756V117.398H87.314V2.60163H138.355C145.507 2.60163 151.955 4.11925 157.699 7.15448C163.442 10.1897 167.939 14.3631 171.19 19.6748C174.441 24.8781 176.067 30.7317 176.067 37.2358C176.067 45.5827 173.52 52.7371 168.427 58.6992C163.334 64.5528 156.29 68.4553 147.295 70.4065L169.89 104.553ZM102.756 58.5366H137.38C144.532 58.5366 150.167 56.6396 154.285 52.8455C158.511 49.0515 160.624 43.9024 160.624 37.3984C160.624 31.1111 158.511 25.9079 154.285 21.7886C150.059 17.6694 144.586 15.6098 137.867 15.6098H102.756V58.5366Z" fill="white" />
             <path d="M238.621 120C228.109 120 218.681 117.344 210.337 112.033C201.993 106.612 195.491 99.3496 190.831 90.2439C186.171 81.0298 183.841 70.8943 183.841 59.8374C183.841 48.4553 186.171 38.2114 190.831 29.1057C195.491 20 201.939 12.8997 210.175 7.80488C218.519 2.60163 228.001 0 238.621 0C249.241 0 258.723 2.60163 267.067 7.80488C275.412 12.8997 281.86 20 286.411 29.1057C291.071 38.103 293.401 48.3469 293.401 59.8374C293.401 70.8943 291.071 81.0298 286.411 90.2439C281.751 99.3496 275.249 106.612 266.905 112.033C258.669 117.344 249.241 120 238.621 120ZM238.621 106.992C246.315 106.992 253.142 104.878 259.102 100.65C265.063 96.4228 269.668 90.7317 272.919 83.5772C276.279 76.4228 277.958 68.5095 277.958 59.8374C277.958 50.8401 276.333 42.8184 273.082 35.7724C269.831 28.6179 265.225 23.0352 259.265 19.0244C253.305 15.0136 246.423 13.0081 238.621 13.0081C230.927 13.0081 224.1 15.0136 218.14 19.0244C212.179 23.0352 207.52 28.6179 204.16 35.7724C200.909 42.8184 199.284 50.8401 199.284 59.8374C199.284 68.4011 200.909 76.3144 204.16 83.5772C207.52 90.7317 212.179 96.4228 218.14 100.65C224.1 104.878 230.927 106.992 238.621 106.992Z" fill="white" />
@@ -404,15 +384,7 @@ const Hero = () => {
           </AnimatedSVG>
 
           <DeveloperLine>
-            {/* DEVELOPER SVG */}
-            <AnimatedSVG
-              ref={developerRef}
-              xmlns="http://www.w3.org/2000/svg"
-              width="470"
-              height="120"
-              viewBox="0 0 470 120"
-              fill="none"
-            >
+            <AnimatedSVG ref={developerRef} xmlns="http://www.w3.org/2000/svg" width="470" height="120" viewBox="0 0 470 120" fill="none">
               <path d="M41.0334 0.16973C53.3547 0.16973 63.8108 2.7157 72.4018 7.80764C81.1059 12.8996 87.6622 19.9717 92.0707 29.024C96.5923 38.0764 98.8531 48.4866 98.8531 60.2546C98.8531 72.0226 96.6488 82.4328 92.2403 91.4851C87.9448 100.424 81.445 107.44 72.741 112.532C64.0369 117.511 53.4677 120 41.0334 120H0V0.16973H41.0334ZM42.3898 106.422C55.8416 106.422 65.9021 102.178 72.5714 93.6917C79.3538 85.2051 82.745 74.0594 82.745 60.2546C82.745 46.3366 79.3538 35.1344 72.5714 26.6478C65.789 18.0481 55.7285 13.7482 42.3898 13.7482H16.1081V106.422H42.3898Z" fill="white" />
               <path d="M127.885 65.1768V106.422H194.861V120H111.777V0.16973H193.335V13.7482H127.885V51.5983H186.213V65.1768H127.885Z" fill="white" />
               <path d="M246.313 104.045L280.394 0.16973H297.52L255.299 120H236.817L194.428 0.16973H211.892L246.313 104.045Z" fill="white" />
@@ -420,34 +392,18 @@ const Hero = () => {
               <path d="M470 120H390.477V0.16973H406.585V106.422H470V120Z" fill="white" />
             </AnimatedSVG>
 
-            {/* OPER SVG (Circle) */}
-            <AnimatedSVG
-              ref={operRef}
-              xmlns="http://www.w3.org/2000/svg"
-              width="300"
-              height="80"
-              viewBox="0 0 300 80"
-              fill="none"
-            >
+            <AnimatedSVG ref={operRef} xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80" fill="none">
               <path d="M40 7H260C278.225 7 293 21.7746 293 40C293 58.2254 278.225 73 260 73H40C21.7746 73 7 58.2254 7 40C7 21.7746 21.7746 7 40 7Z" stroke="white" strokeWidth="14" />
             </AnimatedSVG>
 
-            {/* PER SVG */}
-            <AnimatedSVG
-              ref={perRef}
-              xmlns="http://www.w3.org/2000/svg"
-              width="297"
-              height="120"
-              viewBox="0 0 297 120"
-              fill="none"
-            >
+            <AnimatedSVG ref={perRef} xmlns="http://www.w3.org/2000/svg" width="297" height="120" viewBox="0 0 297 120" fill="none">
               <path d="M50.2469 0.169729C59.3004 0.169729 66.7129 1.92362 72.4845 5.4314C78.3693 8.93917 82.6131 13.4653 85.216 19.0099C87.932 24.4413 89.29 30.3253 89.29 36.6619C89.29 46.8458 86.1214 55.4455 79.7839 62.4611C73.4465 69.4767 63.4311 72.9844 49.7377 72.9844H16.1266V120H0V0.169729H50.2469ZM45.3241 59.4059C55.8488 59.4059 63.0916 57.3126 67.0525 53.1259C71.1265 48.826 73.1635 43.2815 73.1635 36.4922C73.1635 29.703 71.0134 24.215 66.713 20.0283C62.5257 15.8416 55.5658 13.7482 45.8333 13.7482H16.1266V59.4059H45.3241Z" fill="white" />
               <path d="M174.269 0V14.5969H116.553V33.437H102.124V0H174.269ZM210.426 14.5969V33.437H195.997V0H268.142V14.5969H210.426ZM282.571 14.5969V33.437H268.142V14.5969H282.571ZM102.124 47.8642H116.553V33.437H130.982V47.8642H159.84V62.2914H116.553V105.573H174.269V120H102.124V47.8642ZM210.426 33.437H224.855V47.8642H210.426V33.437ZM282.571 47.8642V33.437H297V47.8642H282.571ZM268.142 62.2914V76.7185H282.571V120H268.142V91.1457H253.713V76.7185H210.426V120H195.997V47.8642H210.426V62.2914H268.142ZM282.571 62.2914H268.142V47.8642H282.571V62.2914Z" fill="white" />
             </AnimatedSVG>
           </DeveloperLine>
         </MainHeading>
 
-        <SvgArrow />
+
 
         <BottomSection>
           <Description>
@@ -460,18 +416,18 @@ const Hero = () => {
             <ButtonIcon>
               <DownloadIconSVG />
             </ButtonIcon>
+
           </DownloadButton>
 
           <VerticalDivider />
 
           <ExperienceBox>
-            <CounterNumber>
-              {count.toString().padStart(2, '0')}+
-            </CounterNumber>
+            <CounterNumber>{count.toString().padStart(2, '0')}+ <SvgArrow /></CounterNumber>
             <CounterLabel>Years of experience</CounterLabel>
           </ExperienceBox>
         </BottomSection>
       </HeroContainer>
+
     </HeroSection>
   );
 };

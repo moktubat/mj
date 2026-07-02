@@ -1,8 +1,8 @@
 'use client';
 
 import styled from "styled-components";
+import Hero from "@/components/page/Home/Hero/Hero";
 import About from "@/components/page/Home/About";
-import Hero from "@/components/page/Home/Hero";
 import Experiences from "@/components/page/Home/Experiences";
 import Process from "@/components/page/Home/Process";
 import Projects from "@/components/page/Home/Projects";
@@ -26,16 +26,32 @@ const PageWrapper = styled.div`
 const page = () => {
   return (
     <PageWrapper>
-      <Hero />
-      <About />
+      <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
+        <Hero />
+      </section>
+      <section data-navbar-theme="light" style={{ background: '#d9d9d9' }}>
+        <About />
+      </section>
       <UnderLine />
-      <Services />
-      <Projects />
-      <Skills />
+      <section data-navbar-theme="light" style={{ background: '#d9d9d9' }}>
+        <Services />
+      </section>
+      <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
+        <Projects />
+      </section>
+      <section data-navbar-theme="light" style={{ background: '#d9d9d9' }}>
+        <Skills />
+      </section>
       <UnderLine />
-      <Experiences />
-      <Process />
-      <Testimonials />
+      <section data-navbar-theme="light" style={{ background: '#d9d9d9' }}>
+        <Experiences />
+      </section>
+      <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
+        <Process />
+      </section>
+      <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
+        <Testimonials />
+      </section>
     </PageWrapper>
   );
 };

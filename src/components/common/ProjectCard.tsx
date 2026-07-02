@@ -20,11 +20,6 @@ const CardContainer = styled.div`
   border-radius: 1rem;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:hover {
-    transform: translateY(-4px);
-  }
 
   @media (max-width: ${breakpoints.sm}) {
     border-radius: 0.75rem;
@@ -83,7 +78,7 @@ const ContentWrapper = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 2rem;
+  padding: 24px;
   pointer-events: none;
 
   @media (max-width: ${breakpoints.md}) {
@@ -131,7 +126,7 @@ const Tag = styled.span`
 const TitleWrapper = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 16px;
   margin-bottom: 8px;
 
@@ -142,51 +137,31 @@ const TitleWrapper = styled.div`
 `;
 
 const CardTitle = styled.div`
-  overflow: hidden;
-  flex: 1;
-  position: relative; /* Add this */
-  height: 40px; /* Match line-height to prevent overflow */
+  color: #1e1e1e;
 
   h3 {
     font-family: ${FONT.alphaLyrae};
-    font-size: 36px;
-    font-weight: 500;
-    line-height: 40px;
-    text-transform: uppercase;
-    transform: scaleX(0.96);
-    transform-origin: left;
+    font-size: clamp(2rem, 2.5vw, 3rem);
+    font-weight: 450;
+    line-height: 1.25;
+    letter-spacing: -0.025rem;
     margin: 0;
-    color: #1E1E1E;
   }
 
   .word {
-    display: inline-block;
     will-change: transform;
-    overflow: hidden;
-    transform: scaleX(0.96);
-    transform-origin: left;
-    vertical-align: top; /* Add this to prevent baseline issues */
   }
 
   @media (max-width: ${breakpoints.md}) {
-    height: 32px;
-    
-    h3 {
-      font-size: 28px;
-      line-height: 32px;
-    }
+    bottom: 1.5rem;
+    left: 1.5rem;
   }
 
   @media (max-width: ${breakpoints.sm}) {
-    height: 28px;
-    
-    h3 {
-      font-size: 24px;
-      line-height: 28px;
-    }
+    bottom: 1.25rem;
+    left: 1.25rem;
   }
 `;
-
 
 const Category = styled.span`
   font-family: ${FONT.oktaNeue};
@@ -194,6 +169,7 @@ const Category = styled.span`
   line-height: 28px;
   color: #FF5948;
   font-weight: 400;
+  margin-bottom: 8px;
   white-space: nowrap;
   overflow: hidden;
 
@@ -269,75 +245,46 @@ interface ProjectCardProps {
 const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
-    const categoryRef = useRef<HTMLSpanElement>(null);
-    const tagsRef = useRef<HTMLDivElement>(null);
-    const descRef = useRef<HTMLParagraphElement>(null);
-
-    const titleSplitRef = useRef<SplitText | null>(null);
-    const categorySplitRef = useRef<SplitText | null>(null);
-    const descSplitRef = useRef<SplitText | null>(null);
+    const splitRef = useRef<SplitText | null>(null);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
+    const tagsRef = useRef<HTMLDivElement>(null);
+    const categoryRef = useRef<HTMLSpanElement>(null);
+    const descRef = useRef<HTMLParagraphElement>(null);
+
     useLayoutEffect(() => {
-        if (!cardRef.current || !titleRef.current || !categoryRef.current || !descRef.current) return;
+        if (!cardRef.current || !titleRef.current) return;
 
-        const cardPaths = cardRef.current.querySelectorAll(".svg-stroke path");
-        const tagElements = tagsRef.current?.querySelectorAll('.tag-item');
+        const cardPaths = cardRef.current.querySelectorAll<SVGPathElement>(".svg-stroke path");
+        const tagItems = cardRef.current.querySelectorAll<HTMLElement>(".tag-item");
 
-        // Initialize SplitText for Title (WORDS ONLY - preserves scaleX)
-        titleSplitRef.current = new SplitText(titleRef.current, {
+        // SplitText with mask
+        splitRef.current = SplitText.create(titleRef.current, {
             type: "words",
+            mask: "words",
             wordsClass: "word",
         });
 
-        // Initialize SplitText for Category (chars)
-        categorySplitRef.current = new SplitText(categoryRef.current, {
-            type: "chars",
-            charsClass: "char",
-        });
+        // Initial hidden states
+        gsap.set(splitRef.current.words, { yPercent: 100 });
+        gsap.set(tagItems, { opacity: 0, y: 20, scale: 0.9 });
+        gsap.set(categoryRef.current, { opacity: 0, x: 20 });
+        gsap.set(descRef.current, { opacity: 0, y: 12 });
 
-        // Initialize SplitText for Description (words)
-        descSplitRef.current = new SplitText(descRef.current, {
-            type: "words",
-            wordsClass: "word",
-        });
-
-        // Set initial states - Title words (keep pixelated font)
-        gsap.set(titleSplitRef.current.words, {
-            yPercent: 100,
-        });
-
-        // Category chars
-        gsap.set(categorySplitRef.current.chars, {
-            yPercent: 120,
-            opacity: 0,
-            rotationZ: 15,
-            scale: 0.8,
-        });
-
-        // Description words
-        gsap.set(descSplitRef.current.words, {
-            yPercent: 100,
-            opacity: 0,
-            filter: 'blur(8px)',
-        });
-
-        // Setup stroke dasharray and dashoffset
+        // stroke-dasharray init
         cardPaths.forEach((path) => {
-            const svgPath = path as SVGPathElement;
-            const length = svgPath.getTotalLength();
-            svgPath.style.strokeDasharray = `${length}`;
-            svgPath.style.strokeDashoffset = `${length}`;
+            const length = path.getTotalLength();
+            path.style.strokeDasharray = String(length);
+            path.style.strokeDashoffset = String(length);
         });
 
-        // Mouse enter handler
         const handleMouseEnter = () => {
             if (timelineRef.current) timelineRef.current.kill();
-            timelineRef.current = gsap.timeline();
+            const tl = (timelineRef.current = gsap.timeline());
 
-            // Animate SVG strokes
+            // SVG strokes
             cardPaths.forEach((path) => {
-                timelineRef.current!.to(
+                tl.to(
                     path,
                     {
                         strokeDashoffset: 0,
@@ -349,155 +296,125 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 );
             });
 
-            // Animate tags with premium bounce
-            if (tagElements) {
-                timelineRef.current.to(
-                    tagElements,
-                    {
-                        opacity: 1,
-                        y: 0,
-                        scale: 1,
-                        duration: 0.6,
-                        ease: "back.out(2)",
-                        stagger: 0.08,
-                    },
-                    0.15
-                );
-            }
-
-            // Animate title words (ORIGINAL - preserves pixelated font)
-            if (titleSplitRef.current) {
-                timelineRef.current.to(
-                    titleSplitRef.current.words,
-                    {
-                        yPercent: 0,
-                        duration: 0.75,
-                        ease: "power3.out",
-                        stagger: 0.075,
-                    },
-                    0.35
-                );
-            }
-
-            // Animate category characters with bounce
-            if (categorySplitRef.current) {
-                timelineRef.current.to(
-                    categorySplitRef.current.chars,
-                    {
-                        yPercent: 0,
-                        opacity: 1,
-                        rotationZ: 0,
-                        scale: 1,
-                        duration: 0.7,
-                        ease: "back.out(1.7)",
-                        stagger: 0.03,
-                    },
-                    0.3
-                );
-            }
-
-            // Animate description words with blur
-            if (descSplitRef.current) {
-                timelineRef.current.to(
-                    descSplitRef.current.words,
-                    {
-                        yPercent: 0,
-                        opacity: 1,
-                        filter: 'blur(0px)',
-                        duration: 0.7,
-                        ease: "power3.out",
-                        stagger: 0.015,
-                    },
-                    0.4
-                );
-            }
-        };
-
-        // Mouse leave handler
-        const handleMouseLeave = () => {
-            if (timelineRef.current) timelineRef.current.kill();
-            timelineRef.current = gsap.timeline();
-
+            // Title words
+            tl.to(
+                splitRef.current!.words,
+                {
+                    yPercent: 0,
+                    duration: 0.75,
+                    ease: "power3.out",
+                    stagger: 0.075,
+                },
+                0.35
+            );
 
             // Tags
-            if (tagElements) {
-                timelineRef.current.to(
-                    tagElements,
-                    {
-                        opacity: 0,
-                        y: 20,
-                        scale: 0.9,
-                        duration: 0.35,
-                        ease: "power2.inOut",
-                        stagger: { each: 0.04, from: "end" },
-                    },
-                    0
-                );
-            }
-
-            // Title words
-            if (titleSplitRef.current) {
-                timelineRef.current.to(
-                    titleSplitRef.current.words,
-                    {
-                        yPercent: 100,
-                        duration: 0.4,
-                        ease: "power2.inOut",
-                        stagger: { each: 0.04, from: "end" },
-                    },
-                    0
-                );
-            }
+            tl.to(
+                tagItems,
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: "power3.out",
+                    stagger: 0.07,
+                },
+                0.2
+            );
 
             // Category
-            if (categorySplitRef.current) {
-                timelineRef.current.to(
-                    categorySplitRef.current.chars,
-                    {
-                        yPercent: 120,
-                        opacity: 0,
-                        rotationZ: 10,
-                        scale: 0.85,
-                        duration: 0.35,
-                        ease: "power2.inOut",
-                        stagger: { each: 0.015, from: "end" },
-                    },
-                    0.05
-                );
-            }
+            tl.to(
+                categoryRef.current,
+                {
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.5,
+                    ease: "power3.out",
+                },
+                0.35
+            );
 
             // Description
-            if (descSplitRef.current) {
-                timelineRef.current.to(
-                    descSplitRef.current.words,
-                    {
-                        yPercent: 100,
-                        opacity: 0,
-                        filter: "blur(6px)",
-                        duration: 0.35,
-                        ease: "power2.inOut",
-                        stagger: { each: 0.01, from: "end" },
-                    },
-                    0.1
-                );
-            }
+            tl.to(
+                descRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.5,
+                    ease: "power3.out",
+                },
+                0.45
+            );
+        };
 
-            // Paths
+        const handleMouseLeave = () => {
+            if (timelineRef.current) timelineRef.current.kill();
+            const tl = (timelineRef.current = gsap.timeline());
+
+            // SVG strokes
             cardPaths.forEach((path) => {
-                const svgPath = path as SVGPathElement;
-                const length = svgPath.getTotalLength();
-
-                timelineRef.current!.to(
+                const length = path.getTotalLength();
+                tl.to(
                     path,
                     {
                         strokeDashoffset: length,
                         attr: { "stroke-width": 200 },
-                        duration: 2.2,
-                        ease: "expo.out",
+                        duration: 1,
+                        ease: "power2.out",
                     },
                     0
                 );
             });
+
+            // Title words
+            tl.to(
+                splitRef.current!.words,
+                {
+                    yPercent: 100,
+                    duration: 0.5,
+                    ease: "power3.out",
+                    stagger: { each: 0.05, from: "end" },
+                },
+                0
+            );
+
+            // Tags
+            tl.to(
+                tagItems,
+                {
+                    opacity: 0,
+                    y: 20,
+                    scale: 0.9,
+                    duration: 0.35,
+                    ease: "power3.out",
+                    stagger: { each: 0.05, from: "end" },
+                },
+                0
+            );
+
+            // Category
+            tl.to(
+                categoryRef.current,
+                {
+                    opacity: 0,
+                    x: 20,
+                    duration: 0.35,
+                    ease: "power3.out",
+                },
+                0
+            );
+
+            // Description
+            tl.to(
+                descRef.current,
+                {
+                    opacity: 0,
+                    y: 12,
+                    duration: 0.35,
+                    ease: "power3.out",
+                },
+                0
+            );
         };
 
         const card = cardRef.current;
@@ -507,9 +424,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         return () => {
             card.removeEventListener("mouseenter", handleMouseEnter);
             card.removeEventListener("mouseleave", handleMouseLeave);
-            if (titleSplitRef.current) titleSplitRef.current.revert();
-            if (categorySplitRef.current) categorySplitRef.current.revert();
-            if (descSplitRef.current) descSplitRef.current.revert();
+            if (splitRef.current) splitRef.current.revert();
             if (timelineRef.current) timelineRef.current.kill();
         };
     }, []);

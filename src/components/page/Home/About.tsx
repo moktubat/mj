@@ -1,8 +1,12 @@
 "use client";
 import { breakpoints } from "@/styles/breakpoints";
 import { FONT } from "@/styles/font";
-import { useRef, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
+
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
 
 const AboutSection = styled.section`
   padding: 100px 10px;
@@ -104,8 +108,8 @@ const Divider = styled.hr`
   height: 1px;
   background: repeating-linear-gradient(
     to right,
-    #c9c9c9 0,
-    #c9c9c9 12px,
+    #AFAFAF 0,
+    #AFAFAF 12px,
     transparent 12px,
     transparent 20px
   );
@@ -216,13 +220,36 @@ const About = () => {
   const [projectsCount, setProjectsCount] = useState(0);
   const [clientsCount, setClientsCount] = useState(0);
 
-  const hasRun = useRef(false);
-
   useEffect(() => {
-    if (hasRun.current) return;
-    hasRun.current = true;
+    // --- Text animation ---
+    const para = document.querySelector(".about-text");
+    if (para) {
+      let clutter = "";
+      para.textContent.split("").forEach((e) => {
+        clutter += `<span>${e}</span>`;
+      });
+      para.innerHTML = clutter;
 
-    const animateCount = (target, setter, duration = 2000) => {
+      gsap.set(".about-text span", { opacity: 0.1, color: "#1E1E1E" });
+      gsap.to(".about-text span", {
+        scrollTrigger: {
+          trigger: ".about-text",
+          start: "top 70%",
+          end: "bottom 30%",
+          scrub: 1,
+        },
+        opacity: 1,
+        color: "#1E1E1E",
+        stagger: 0.03,
+      });
+    }
+
+    // --- Count animation ---
+    const animateCount = (
+      target: number,
+      setter: React.Dispatch<React.SetStateAction<number>>,
+      duration: number = 2000
+    ) => {
       const steps = 60;
       const increment = target / steps;
       const stepDuration = duration / steps;
@@ -250,6 +277,7 @@ const About = () => {
       clearInterval(timer2);
       clearInterval(timer3);
     };
+
   }, []);
 
   return (
@@ -257,14 +285,14 @@ const About = () => {
       <AboutContainer>
         <IntroSection>
           <Tag>[About]</Tag>
-          <IntroHeading>
+          <IntroHeading className="about-text">
             A Passionate Front-End Developer Crafting Modern, Responsive, and Interactive Websites.
           </IntroHeading>
         </IntroSection>
 
         <ContentSection>
           <LeftContent>
-            I'm a passionate Front-End Developer with experience <br /> building dynamic, responsive, and modern web <br /> applications using React and Node.js.
+            I&apos;m a passionate Front-End Developer with experience <br /> building dynamic, responsive, and modern web <br /> applications using React and Node.js.
           </LeftContent>
 
           <RightContent>
@@ -280,7 +308,7 @@ const About = () => {
               <IconWrapper>
                 <MailIcon />
               </IconWrapper>
-              MoktubatJaman@gmail.com
+              moktubatjaman@gmail.com
             </ContactItem>
             <Divider />
 

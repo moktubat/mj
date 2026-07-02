@@ -2,6 +2,7 @@
 
 import styled from "styled-components";
 import AllProjects from "@/components/page/Projects/AllProjects";
+import ProjectsHeader from "@/components/page/Projects/ProjectsHeader";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -11,6 +12,7 @@ const PageWrapper = styled.div`
 const ProjectsPage = () => {
     return (
         <PageWrapper>
+            <ProjectsHeader />
             <AllProjects />
         </PageWrapper>
     );

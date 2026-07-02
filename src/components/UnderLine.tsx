@@ -39,6 +39,7 @@ const Path = styled.path<{ color: string }>`
   stroke-width: 1px;
   stroke: ${(props) => props.color};
   fill: none;
+  stroke-dasharray: 12 8;
 `;
 
 const Svg = styled.svg`

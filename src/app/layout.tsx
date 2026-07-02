@@ -3,8 +3,8 @@ import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import HydrationWrapper from "@/components/HydratedWrapper";
 import StyledComponentsRegistry from "./registry";
-import CustomCursor from "@/components/CustomCursor";
-import Navbar from "@/components/layout/Navbar";
+import Navbar from "@/components/layout/Navber";
+import PageTransition from "@/components/provider/PageTransition";
 
 export default function RootLayout({
   children,
@@ -17,10 +17,11 @@ export default function RootLayout({
         <StyledComponentsRegistry>
           <LenisProvider>
             <HydrationWrapper>
-              <CustomCursor />
-              <Navbar />
-              {children}
-              <Footer />
+              <PageTransition>
+                <Navbar />
+                {children}
+                <Footer />
+              </PageTransition>
             </HydrationWrapper>
           </LenisProvider>
         </StyledComponentsRegistry>
