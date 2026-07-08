@@ -2,10 +2,15 @@
 
 import { useEffect, useRef, ReactNode } from 'react';
 import gsap from 'gsap';
+import styled from 'styled-components';
 
 interface MagneticProps {
     children: ReactNode;
 }
+
+const MagneticInner = styled.div`
+  display: inline-block;
+`;
 
 export default function Magnetic({ children }: MagneticProps) {
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -39,8 +44,8 @@ export default function Magnetic({ children }: MagneticProps) {
     }, []);
 
     return (
-        <div ref={wrapperRef} style={{ display: 'contents' }}>
+        <MagneticInner ref={wrapperRef}>
             {children}
-        </div>
+        </MagneticInner>
     );
 }
