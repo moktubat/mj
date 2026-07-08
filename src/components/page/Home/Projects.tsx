@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useLayoutEffect } from "react";
+import { useRef } from "react";
 import styled from "styled-components";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,6 +11,7 @@ import ProjectCard from "@/components/common/ProjectCard";
 import projectsData from "@/components/common/projects.data";
 import { Project } from "@/types/project";
 import Link from "next/link";
+import { useIntroReveal } from "@/hooks/useIntroReveal";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -104,9 +105,6 @@ const ButtonContainer = styled.div`
   }
 `;
 
-
-
-
 const ButtonText = styled.p`
   color: #fff;
   text-align: center;
@@ -129,9 +127,10 @@ const ButtonIcon = styled.div`
   width: 56px;
   height: 56px;
 
-  transition: 
-    transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
-    border-radius 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  transition:
+    border-radius 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+    background 0.35s ease,
+    box-shadow 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 
   svg {
     width: 24px;
@@ -149,6 +148,8 @@ const ButtonWrapper = styled(Link)`
 
   &:hover ${ButtonIcon} {
     border-radius: 100px 4px 100px 100px;
+    background: #ff6a5b;
+    box-shadow: 0 10px 24px rgba(255, 89, 72, 0.18);
   }
 
   &:hover ${ButtonIcon} svg {
@@ -170,43 +171,16 @@ const Projects: React.FC = () => {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
 
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(titleRef.current, {
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-        x: -100,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-      });
-
-      gsap.from(labelRef.current, {
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-        x: 100,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-      });
-    }, sectionRef);
-
-    requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-
-    return () => ctx.revert();
-  }, []);
-
+  useIntroReveal(
+    sectionRef,
+    [
+      { ref: titleRef, from: { x: -100, opacity: 0, duration: 1, ease: "power3.out" } },
+      { ref: labelRef, from: { x: 100, opacity: 0, duration: 1, ease: "power3.out" } },
+    ],
+    { refreshOnMount: true }
+  );
 
   const projectsToShow: Project[] = projectsData.slice(0, 4);
-
 
   return (
     <Section ref={sectionRef}>
@@ -221,8 +195,6 @@ const Projects: React.FC = () => {
             <ProjectCard key={project.id} project={project} />
           ))}
         </Grid>
-
-
 
         <ButtonContainer>
           <ButtonWrapper href="/projects">

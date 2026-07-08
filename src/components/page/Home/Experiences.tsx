@@ -7,6 +7,7 @@ import { FONT } from "@/styles/font";
 import { breakpoints } from "@/styles/breakpoints";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useIntroReveal } from "@/hooks/useIntroReveal";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -303,29 +304,13 @@ export default function Experiences() {
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
+  useIntroReveal(sectionRef, [
+    { ref: titleRef, from: { y: 100, opacity: 0, duration: 1.2, ease: "power4.out" } },
+    { ref: subtitleRef, from: { y: 50, opacity: 0, duration: 1, delay: 0.2, ease: "power4.out" } },
+  ]);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Title animation - on page load
-      if (titleRef.current) {
-        gsap.from(titleRef.current, {
-          y: 100,
-          opacity: 0,
-          duration: 1.2,
-          ease: "power4.out",
-        });
-      }
-
-      // Subtitle animation - on page load
-      if (subtitleRef.current) {
-        gsap.from(subtitleRef.current, {
-          y: 50,
-          opacity: 0,
-          duration: 1,
-          delay: 0.2,
-          ease: "power4.out",
-        });
-      }
-
       // Cards animation - load all at once immediately
       cardsRef.current.forEach((card, index) => {
         if (card) {

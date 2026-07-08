@@ -1,0 +1,36 @@
+# Moktubat Jaman
+
+> Freelance Front-End Developer based in Dhaka, Bangladesh, specializing in the MERN stack (MongoDB, Express.js, React, Node.js), with additional expertise in Next.js, TypeScript, and WordPress/Elementor. Builds modern, sustainable, and high-performing websites.
+
+## About
+
+Moktubat Jaman is a MERN Stack Front-End Developer with experience building
+RESTful APIs, working with MongoDB for data storage and retrieval, building
+backend systems with Node.js and Express.js, and designing clear, interactive
+user interfaces with React.
+
+3 years of professional job experience and 1 year of focused, self-directed
+learning in web development, with a strong foundation in JavaScript and its
+frameworks. On the server side, Node.js and Express.js are used to build
+scalable, efficient backend APIs integrated with MongoDB. Additional working
+knowledge includes WordPress, Elementor, Next.js, and TypeScript.
+
+## Skills
+
+- Front-End: React, Next.js, TypeScript, JavaScript, Tailwind CSS, Styled Components
+- Back-End: Node.js, Express.js, REST APIs, Authentication
+- Database: MongoDB, PostgreSQL, Prisma
+- CMS: WordPress, Elementor, WooCommerce
+- Tools: Git, GitHub, Docker
+- Animation/Interaction: GSAP, Framer Motion, Three.js
+
+## Pages
+
+- [Home](https://your-domain.com/): Introduction, about, services, selected projects, skills, experience, and process.
+- [Projects](https://your-domain.com/projects): Full list of case studies and completed work.
+
+## Contact
+
+- Email: moktubatjaman@gmail.com
+- Phone: +880 17849 35773
+- Location: Pallabi, Mirpur-12, Dhaka, Bangladesh

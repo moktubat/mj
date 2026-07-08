@@ -1,11 +1,12 @@
 "use client";
 import { breakpoints } from "@/styles/breakpoints";
 import { FONT } from "@/styles/font";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/all";
 gsap.registerPlugin(ScrollTrigger);
 
 const AboutSection = styled.section`
@@ -219,21 +220,24 @@ const About = () => {
   const [yearsCount, setYearsCount] = useState(0);
   const [projectsCount, setProjectsCount] = useState(0);
   const [clientsCount, setClientsCount] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     // --- Text animation ---
-    const para = document.querySelector(".about-text");
-    if (para) {
-      let clutter = "";
-      para.textContent.split("").forEach((e) => {
-        clutter += `<span>${e}</span>`;
-      });
-      para.innerHTML = clutter;
+    const heading = headingRef.current;
+    if (heading) {
+      const text = heading.textContent ?? "";
+      heading.innerHTML = text
+        .split("")
+        .map((char) => `<span>${char}</span>`)
+        .join("");
 
-      gsap.set(".about-text span", { opacity: 0.1, color: "#1E1E1E" });
-      gsap.to(".about-text span", {
+      const spans = heading.querySelectorAll("span");
+
+      gsap.set(spans, { opacity: 0.1, color: "#1E1E1E" });
+      gsap.to(spans, {
         scrollTrigger: {
-          trigger: ".about-text",
+          trigger: heading,
           start: "top 70%",
           end: "bottom 30%",
           scrub: 1,
@@ -244,116 +248,149 @@ const About = () => {
       });
     }
 
-    // --- Count animation ---
-    const animateCount = (
-      target: number,
-      setter: React.Dispatch<React.SetStateAction<number>>,
-      duration: number = 2000
-    ) => {
-      const steps = 60;
-      const increment = target / steps;
-      const stepDuration = duration / steps;
-      let current = 0;
+    const para = document.querySelector(".about-text");
+    if (!para) return;
 
-      const timer = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-          setter(target);
-          clearInterval(timer);
-        } else {
-          setter(Math.floor(current));
-        }
-      }, stepDuration);
+    const split = new SplitText(para, {
+      type: "words",
+      wordsClass: "word",
+    });
 
-      return timer;
-    };
+    gsap.set(split.words, { opacity: 0.1, color: "#1E1E1E" });
 
-    const timer1 = animateCount(3, setYearsCount);
-    const timer2 = animateCount(50, setProjectsCount);
-    const timer3 = animateCount(30, setClientsCount);
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".about-text-wrapper",
+        start: "top top",
+        end: "+=150%",
+        pin: true,
+        scrub: true,
+      },
+    });
+
+    tl.to(split.words, {
+      opacity: 1,
+      color: "#1E1E1E",
+      stagger: 0.1,
+    }, 0.1);
 
     return () => {
-      clearInterval(timer1);
-      clearInterval(timer2);
-      clearInterval(timer3);
+      tl.scrollTrigger?.kill();
+      split.revert();
     };
 
-  }, []);
+  // --- Count animation ---
+  const animateCount = (
+    target: number,
+    setter: React.Dispatch<React.SetStateAction<number>>,
+    duration: number = 2000
+  ) => {
+    const steps = 60;
+    const increment = target / steps;
+    const stepDuration = duration / steps;
+    let current = 0;
 
-  return (
-    <AboutSection>
-      <AboutContainer>
-        <IntroSection>
-          <Tag>[About]</Tag>
-          <IntroHeading className="about-text">
-            A Passionate Front-End Developer Crafting Modern, Responsive, and Interactive Websites.
-          </IntroHeading>
-        </IntroSection>
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        setter(target);
+        clearInterval(timer);
+      } else {
+        setter(Math.floor(current));
+      }
+    }, stepDuration);
 
-        <ContentSection>
-          <LeftContent>
+    return timer;
+  };
+
+  const timer1 = animateCount(3, setYearsCount);
+  const timer2 = animateCount(50, setProjectsCount);
+  const timer3 = animateCount(30, setClientsCount);
+
+  return () => {
+    clearInterval(timer1);
+    clearInterval(timer2);
+    clearInterval(timer3);
+  };
+
+}, []);
+
+return (
+  <AboutSection>
+    <AboutContainer>
+      <IntroSection>
+        <Tag>[About]</Tag>
+        <IntroHeading ref={headingRef}>
+          A Passionate Front-End Developer Crafting Modern, Responsive, and Interactive Websites.
+        </IntroHeading>
+      </IntroSection>
+
+      <ContentSection>
+        <div className="about-text-wrapper">
+          <LeftContent className="about-text">
             I&apos;m a passionate Front-End Developer with experience <br /> building dynamic, responsive, and modern web <br /> applications using React and Node.js.
           </LeftContent>
+        </div>
 
-          <RightContent>
-            <ContactItem>
-              <IconWrapper>
-                <PhoneIcon />
-              </IconWrapper>
-              +880 17849 35773
-            </ContactItem>
-            <Divider />
+        <RightContent>
+          <ContactItem>
+            <IconWrapper>
+              <PhoneIcon />
+            </IconWrapper>
+            +880 17849 35773
+          </ContactItem>
+          <Divider />
 
-            <ContactItem>
-              <IconWrapper>
-                <MailIcon />
-              </IconWrapper>
-              moktubatjaman@gmail.com
-            </ContactItem>
-            <Divider />
+          <ContactItem>
+            <IconWrapper>
+              <MailIcon />
+            </IconWrapper>
+            moktubatjaman@gmail.com
+          </ContactItem>
+          <Divider />
 
-            <SocialIcons>
-              <SocialIconWrapper
-                href="https://facebook.com"
-                target="_blank"
-              >
-                <FacebookIcon />
-              </SocialIconWrapper>
-              <SocialIconWrapper
-                href="https://linkedin.com"
-                target="_blank"
-              >
-                <LinkedInIcon />
-              </SocialIconWrapper>
-              <SocialIconWrapper
-                href="https://github.com"
-                target="_blank"
-              >
-                <GithubIcon />
-              </SocialIconWrapper>
-            </SocialIcons>
-          </RightContent>
-        </ContentSection>
+          <SocialIcons>
+            <SocialIconWrapper
+              href="https://facebook.com"
+              target="_blank"
+            >
+              <FacebookIcon />
+            </SocialIconWrapper>
+            <SocialIconWrapper
+              href="https://linkedin.com"
+              target="_blank"
+            >
+              <LinkedInIcon />
+            </SocialIconWrapper>
+            <SocialIconWrapper
+              href="https://github.com"
+              target="_blank"
+            >
+              <GithubIcon />
+            </SocialIconWrapper>
+          </SocialIcons>
+        </RightContent>
+      </ContentSection>
 
-        <CountSection>
-          <CountBox>
-            <CountNumber>{yearsCount.toString().padStart(2, '0')}+</CountNumber>
-            <CountLabel>Years of experience</CountLabel>
-          </CountBox>
+      <CountSection>
+        <CountBox>
+          <CountNumber>{yearsCount.toString().padStart(2, '0')}+</CountNumber>
+          <CountLabel>Years of experience</CountLabel>
+        </CountBox>
 
-          <CountBox>
-            <CountNumber>{projectsCount.toString().padStart(2, '0')}+</CountNumber>
-            <CountLabel>Projects completed</CountLabel>
-          </CountBox>
+        <CountBox>
+          <CountNumber>{projectsCount.toString().padStart(2, '0')}+</CountNumber>
+          <CountLabel>Projects completed</CountLabel>
+        </CountBox>
 
-          <CountBox>
-            <CountNumber>{clientsCount.toString().padStart(2, '0')}+</CountNumber>
-            <CountLabel>Happy clients</CountLabel>
-          </CountBox>
-        </CountSection>
-      </AboutContainer>
-    </AboutSection>
-  );
+        <CountBox>
+          <CountNumber>{clientsCount.toString().padStart(2, '0')}+</CountNumber>
+          <CountLabel>Happy clients</CountLabel>
+        </CountBox>
+      </CountSection>
+    </AboutContainer>
+  </AboutSection>
+);
 };
 
 export default About;

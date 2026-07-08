@@ -54,7 +54,7 @@ const HeaderBar = styled.header`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 40px;
+  padding: 20px 20px;
 
   @media screen and (max-width: ${breakpoints.md}) {
     padding: 16px 24px;
@@ -62,9 +62,12 @@ const HeaderBar = styled.header`
 `;
 
 
-const MenuBtn = styled.div`
+const MenuBtn = styled.button`
   cursor: pointer;
   padding: 6px 0;
+  background: none;
+  border: none;
+  appearance: none;
 `;
 
 
@@ -296,50 +299,83 @@ export default function Navbar() {
 
   useEffect(() => {
     const update = () => {
-      const sections = document.querySelectorAll<HTMLElement>('[data-navbar-theme]');
       if (!labelRef.current || !logoRef.current) return;
+
+      const sections = document.querySelectorAll<HTMLElement>("[data-navbar-theme]");
 
       const labelRect = labelRef.current.getBoundingClientRect();
       const logoRect = logoRef.current.getBoundingClientRect();
-      const labelMidY = labelRect.top + labelRect.height / 2;
 
-      let currentTheme: 'light' | 'dark' = 'dark';
-      let foundLabelClip = false;
-      let foundLogoClip = false;
+      const labelMid = labelRect.top + labelRect.height / 2;
+
+      let nextTheme: "light" | "dark" = "dark";
+
+      let nextClip: { y: number; incomingTheme: "light" | "dark" } | null = null;
+      let nextLogoClip: { y: number; incomingTheme: "light" | "dark" } | null = null;
 
       sections.forEach((section) => {
         const rect = section.getBoundingClientRect();
-        const theme = section.dataset.navbarTheme as 'light' | 'dark';
+        const theme = section.dataset.navbarTheme as "light" | "dark";
 
-        if (rect.top <= labelMidY && rect.bottom >= labelMidY) {
-          currentTheme = theme;
+        if (rect.top <= labelMid && rect.bottom >= labelMid) {
+          nextTheme = theme;
         }
 
         if (!isActive) {
-          if (rect.top > labelRect.top && rect.top < labelRect.bottom) {
-            foundLabelClip = true;
-            const relativeY = ((rect.top - labelRect.top) / labelRect.height) * 100;
-            setClipY({ y: relativeY, incomingTheme: theme });
+          const labelOverlap =
+            Math.min(rect.bottom, labelRect.bottom) -
+            Math.max(rect.top, labelRect.top);
+
+          if (labelOverlap > 0 && !nextClip) {
+            const y =
+              ((Math.max(rect.top, labelRect.top) - labelRect.top) /
+                labelRect.height) *
+              100;
+
+            nextClip = {
+              y,
+              incomingTheme: theme,
+            };
           }
 
-          if (rect.top > logoRect.top && rect.top < logoRect.bottom) {
-            foundLogoClip = true;
-            const relativeY = ((rect.top - logoRect.top) / logoRect.height) * 100;
-            setLogoClipY({ y: relativeY, incomingTheme: theme });
+          const logoOverlap =
+            Math.min(rect.bottom, logoRect.bottom) -
+            Math.max(rect.top, logoRect.top);
+
+          if (logoOverlap > 0 && !nextLogoClip) {
+            const y =
+              ((Math.max(rect.top, logoRect.top) - logoRect.top) /
+                logoRect.height) *
+              100;
+
+            nextLogoClip = {
+              y,
+              incomingTheme: theme,
+            };
           }
         }
       });
 
       if (!isActive) {
-        setNavTheme(currentTheme);
-        if (!foundLabelClip) setClipY(null);
-        if (!foundLogoClip) setLogoClipY(null);
+        setNavTheme(nextTheme);
+        setClipY(nextClip);
+        setLogoClipY(nextLogoClip);
       }
     };
 
-    window.addEventListener('scroll', update, { passive: true });
     update();
-    return () => window.removeEventListener('scroll', update);
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("load", update);
+
+    document.fonts?.ready.then(update);
+
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("load", update);
+    };
   }, [isActive]);
 
   const height = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -378,7 +414,11 @@ export default function Navbar() {
           </LogoLight>
         </LogoWrapper>
         <Magnetic>
-          <MenuBtn onClick={() => setIsActive((prev) => !prev)}>
+          <MenuBtn
+            onClick={() => setIsActive((prev) => !prev)}
+            aria-expanded={isActive}
+            aria-label={isActive ? "Close menu" : "Open menu"}
+          >
             <MenuLabelWrapper ref={labelRef}>
               <MenuLabelDark>{isActive ? 'Close' : 'Menu'}</MenuLabelDark>
               <MenuLabelLight

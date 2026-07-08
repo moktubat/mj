@@ -11,19 +11,9 @@ import LinkedInIcon from "@/assets/linkedin.svg";
 import GithubIcon from "@/assets/github.svg";
 import MahadyIcon from "@/assets/mahady.svg";
 import { FONT } from "@/styles/font";
+import SectionBackground from "@/components/common/Background/SectionBackground";
 import gsap from "gsap";
 
-
-const VideoBackground = styled.video`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.3; /* Lower opacity for footer */
-  z-index: 0;
-`;
 
 const FooterSection = styled.footer`
   position: sticky;
@@ -58,7 +48,7 @@ const FooterContainer = styled.div`
   flex-direction: column;
   gap: 48px;
   position: relative; /* Add this */
-  z-index: 2; /* Add this */
+  z-index: 3; /* Add this */
 `;
 
 const TopSection = styled.div`
@@ -89,7 +79,7 @@ const ContactIcons = styled.div`
   gap: 8px;
 `;
 
-const IconWrapper = styled.div`
+const IconWrapper = styled.a`
   width: 32px;
   height: 32px;
   background: #ff5948;
@@ -97,10 +87,55 @@ const IconWrapper = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: #ff725f;
+  }
 
   svg {
     width: 16px;
     height: 16px;
+  }
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #111;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: ${FONT.oktaNeue};
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #111;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:hover::after,
+  &:hover::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 `;
 
@@ -156,7 +191,7 @@ const SocialIcons = styled.div`
   margin-top: auto;
 `;
 
-const SocialIconWrapper = styled.div`
+const SocialIconWrapper = styled.a`
   width: 40px;
   height: 40px;
   background: #ff5948;
@@ -185,6 +220,23 @@ const RightTitle = styled.h4`
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 16px;
+`;
+
+const ContactLink = styled.a`
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-family: ${FONT.alphaLyrae};
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  text-transform: uppercase;
+  transform: scaleX(0.96);
+  transform-origin: left;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: #ff5948;
+  }
 `;
 
 const NavLinks = styled.nav`
@@ -328,21 +380,37 @@ const Footer = () => {
 
   return (
     <FooterSection>
-      <VideoBackground autoPlay loop muted playsInline>
-        <source src="/bgVideo.mp4" type="video/mp4" />
-      </VideoBackground>
+
+      <SectionBackground id="footer-bottom-fade" pin="top" fadeColor="#1e1e1e" />
+
       <FooterContainer>
         {/* Top Section */}
         <TopSection>
           <ContactText>Contact Me</ContactText>
           <ContactIcons>
-            <IconWrapper>
+            <IconWrapper
+              href="tel:+8801784935773"
+              data-tooltip="Call me"
+              aria-label="Call"
+            >
               <PhoneIcon />
             </IconWrapper>
-            <IconWrapper>
+
+            <IconWrapper
+              href="mailto:MoktubatJaman@gmail.com"
+              data-tooltip="Send email"
+              aria-label="Email"
+            >
               <MailIcon />
             </IconWrapper>
-            <IconWrapper>
+
+            <IconWrapper
+              href="https://maps.google.com/?q=Dhaka,Bangladesh"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-tooltip="View location"
+              aria-label="Location"
+            >
               <LocationIcon />
             </IconWrapper>
           </ContactIcons>
@@ -358,22 +426,53 @@ const Footer = () => {
               building modern, sustainable, and high-performing websites.
             </LeftText>
             <SocialIcons>
-              <SocialIconWrapper>
+              <SocialIconWrapper
+                href="https://facebook.com/moktubat"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-tooltip="Follow on Facebook"
+                aria-label="Facebook"
+              >
                 <FacebookIcon />
               </SocialIconWrapper>
-              <SocialIconWrapper>
+
+              <SocialIconWrapper
+                href="https://linkedin.com/in/moktubat"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-tooltip="Connect on LinkedIn"
+                aria-label="LinkedIn"
+              >
                 <LinkedInIcon />
               </SocialIconWrapper>
-              <SocialIconWrapper>
+
+              <SocialIconWrapper
+                href="https://github.com/moktubat"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-tooltip="View GitHub projects"
+                aria-label="GitHub"
+              >
                 <GithubIcon />
               </SocialIconWrapper>
             </SocialIcons>
           </LeftMiddle>
 
           <RightMiddle>
-            <RightTitle>BASED IN: DHAKA BANGLADESH</RightTitle>
-            <RightTitle>Mobile No: +880 17849 35773</RightTitle>
-            <RightTitle>Email: MoktubatJaman@gmail.com</RightTitle>
+            <RightTitle>BASED IN: PALLABI, MIRPUR-12, DHAKA</RightTitle>
+            <RightTitle>
+              Mobile No:{" "}
+              <ContactLink href="tel:+8801784935773">
+                +880 17849 35773
+              </ContactLink>
+            </RightTitle>
+
+            <RightTitle>
+              Email:{" "}
+              <ContactLink href="mailto:MoktubatJaman@gmail.com">
+                MoktubatJaman@gmail.com
+              </ContactLink>
+            </RightTitle>
 
             <NavLinks>
               <AnimatedNavLink href="#home">Home</AnimatedNavLink>

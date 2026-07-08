@@ -1,7 +1,7 @@
 'use client';
 
 import styled from "styled-components";
-import Hero from "@/components/page/Home/Hero/Hero";
+import Hero from "@/components/page/Home/Hero";
 import About from "@/components/page/Home/About";
 import Experiences from "@/components/page/Home/Experiences";
 import Process from "@/components/page/Home/Process";
@@ -9,7 +9,6 @@ import Projects from "@/components/page/Home/Projects";
 import Services from "@/components/page/Home/Services";
 import Skills from "@/components/page/Home/Skills";
 import UnderLine from "@/components/UnderLine";
-import Testimonials from "@/components/page/Home/Testimonial";
 
 const PageWrapper = styled.div`
   background-color: #d9d9d9;
@@ -48,9 +47,6 @@ const page = () => {
       </section>
       <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
         <Process />
-      </section>
-      <section data-navbar-theme="dark" style={{ background: '#1e1e1e' }}>
-        <Testimonials />
       </section>
     </PageWrapper>
   );

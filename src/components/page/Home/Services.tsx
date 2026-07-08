@@ -91,7 +91,12 @@ const ServicesList = styled.div`
 
 /* ================= SERVICE CARD ================= */
 
-const ServiceCard = styled.div<{ $isActive: boolean }>`
+const ServiceCard = styled.button<{ $isActive: boolean }>`
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
   background: ${({ $isActive }) => ($isActive ? "#1e1e1e" : "#E7E7E7")};
   border: 1px solid ${({ $isActive }) => ($isActive ? "#1e1e1e" : "#e0e0e0")};
   border-radius: 12px;
@@ -464,6 +469,7 @@ export default function Services() {
               <ServiceCard
                 key={service.id}
                 $isActive={isActive}
+                aria-expanded={isActive}
                 onMouseEnter={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const viewportMiddle = window.innerHeight / 2;

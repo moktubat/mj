@@ -11,6 +11,7 @@ import DiscoverIcon from "@/assets/DiscoverIcon.svg";
 import IdeateIcon from "@/assets/IdeateIcon.svg";
 import LaunchIcon from "@/assets/LaunchIcon.svg";
 import ResearchIcon from "@/assets/ResearchIcon.svg";
+import { useIntroReveal } from "@/hooks/useIntroReveal";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -166,33 +167,17 @@ const Process = () => {
   const graphRef = useRef<HTMLDivElement>(null);
   const bubblesRef = useRef<(HTMLDivElement | null)[]>([]);
 
+  useIntroReveal(
+    sectionRef,
+    [
+      { ref: titleRef, from: { x: -100, opacity: 0, duration: 1, ease: "power3.out" } },
+      { ref: labelRef, from: { x: 100, opacity: 0, duration: 1, ease: "power3.out" } },
+    ],
+    { refreshOnMount: true }
+  );
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Animate title and label on scroll
-      gsap.from(titleRef.current, {
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-        x: -100,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-      });
-
-      gsap.from(labelRef.current, {
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-        x: 100,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-      });
-
       // Animate bubbles with stagger effect
       const bubbles = bubblesRef.current.filter(Boolean);
 

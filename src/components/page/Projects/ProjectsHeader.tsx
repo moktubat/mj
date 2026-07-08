@@ -1,9 +1,9 @@
 import { breakpoints } from "@/styles/breakpoints";
 import { FONT } from "@/styles/font";
-import gsap from "gsap";
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import styled from "styled-components";
-
+import SectionBackground from "@/components/common/Background/SectionBackground";
+import { useIntroReveal } from "@/hooks/useIntroReveal";
 
 const ProjectsSection = styled.section`
   width: 100%;
@@ -13,22 +13,11 @@ const ProjectsSection = styled.section`
   overflow: hidden;
 `;
 
-const VideoBackground = styled.video`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.5;
-  z-index: 0;
-`;
-
 const ProjectsContainer = styled.div`
   max-width: 1320px;
   margin: 0 auto;
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -81,60 +70,33 @@ const Subtitle = styled.p`
 `;
 
 const ProjectsHeader = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
 
-    const sectionRef = useRef<HTMLElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
-    const subtitleRef = useRef<HTMLParagraphElement>(null);
+  useIntroReveal(
+    sectionRef,
+    [
+      { ref: titleRef, from: { x: -100, opacity: 0, duration: 1, ease: "power3.out" } },
+      { ref: subtitleRef, from: { x: 100, opacity: 0, duration: 1, ease: "power3.out" } },
+    ],
+    { refreshOnMount: true }
+  );
 
-    useLayoutEffect(() => {
-        const ctx = gsap.context(() => {
-            gsap.from(titleRef.current, {
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 80%",
-                    toggleActions: "play none none reverse",
-                },
-                x: -100,
-                opacity: 0,
-                duration: 1,
-                ease: "power3.out",
-            });
+  return (
+    <ProjectsSection ref={sectionRef}>
+      <SectionBackground id="projects-bottom-fade" pin="top" fadeColor="#1e1e1e" />
 
-            gsap.from(subtitleRef.current, {
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 80%",
-                    toggleActions: "play none none reverse",
-                },
-                x: 100,
-                opacity: 0,
-                duration: 1,
-                ease: "power3.out",
-            });
-        }, sectionRef);
-
-        requestAnimationFrame(() => {
-            ScrollTrigger.refresh();
-        });
-
-        return () => ctx.revert();
-    }, []);
-
-    return (
-        <ProjectsSection>
-            <VideoBackground autoPlay loop muted playsInline>
-                <source src="/bgVideo.mp4" type="video/mp4" />
-            </VideoBackground>
-            <ProjectsContainer>
-                <IntroSection>
-                    <Title ref={titleRef}>
-                        MY WORKS
-                    </Title>
-                    <Subtitle ref={subtitleRef}>I’m a passionate Front-End Developer with experience building dynamic, responsive, and modern web applications using React and Node.js.</Subtitle>
-                </IntroSection>
-            </ProjectsContainer>
-        </ProjectsSection>
-    );
+      <ProjectsContainer>
+        <IntroSection>
+          <Title ref={titleRef}>
+            MY WORKS
+          </Title>
+          <Subtitle ref={subtitleRef}>I`m a passionate Front-End Developer with experience building dynamic, responsive, and modern web applications using React and Node.js.</Subtitle>
+        </IntroSection>
+      </ProjectsContainer>
+    </ProjectsSection>
+  );
 };
 
 export default ProjectsHeader;

@@ -3,13 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import gsap from 'gsap';
-import DotField from './DotField';
-import HeroBand from './HeroBand';
+import SectionBackground from '@/components/common/Background/SectionBackground';
+import { FONT } from '@/styles/font';
 
-// Replace with your actual font import: import { FONT } from '@/styles/font';
-const FONT = { oktaNeue: 'sans-serif', alphaLyrae: 'sans-serif' };
-
-/* ─── ANIMATIONS ─────────────────────────────────────────────── */
+/* ─── ANIMATIONS ──── */
 
 const drawBody = (length: number) => keyframes`
   0%   { stroke-dashoffset: ${length}; }
@@ -27,7 +24,7 @@ const drawHead = (length: number) => keyframes`
   100% { stroke-dashoffset: ${length}; }
 `;
 
-/* ─── STYLED COMPONENTS ──────────────────────────────────────── */
+/* ─── STYLED COMPONENTS ──── */
 
 const HeroSection = styled.section`
   width: 100%;
@@ -35,29 +32,6 @@ const HeroSection = styled.section`
   background-color: #1e1e1e;
   position: relative;
   overflow: hidden;
-`;
-
-const BandLayer = styled(HeroBand)`
-  position: absolute;
-  mix-blend-mode: screen;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 150%;
-  pointer-events: none;
-  z-index: 1;
-`;
-
-const BottomFadeSvg = styled.svg`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 2;
 `;
 
 const HeroContainer = styled.div`
@@ -134,12 +108,46 @@ const Description = styled.p`
   max-width: 530px;
 `;
 
+
+const ButtonIcon = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 100px 4px 100px 100px;
+  background: #ff5948;
+  width: 56px;
+  height: 56px;
+
+  transition:
+    border-radius 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+    background 0.35s ease,
+    box-shadow 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+
+  svg {
+    width: 24px;
+    height: 24px;
+    color: #fff;
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+`;
+
 const DownloadButton = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 4px;
   text-decoration: none;
   cursor: pointer;
+
+  &:hover ${ButtonIcon} {
+    border-radius: 4px 100px 100px 100px;
+    background: #ff6a5b;
+    box-shadow: 0 10px 24px rgba(255, 89, 72, 0.18);
+  }
+
+  &:hover ${ButtonIcon} svg {
+    transform: rotate(0deg);
+  }
 `;
 
 const ButtonText = styled.span`
@@ -152,18 +160,6 @@ const ButtonText = styled.span`
   padding: 16px 20px;
   border-radius: 100px;
   background: #ff5948;
-`;
-
-const ButtonIcon = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  border-radius: 100px 4px 100px 100px;
-  background: #ff5948;
-  width: 56px;
-  height: 56px;
-  svg { width: 24px; height: 24px; color: #fff; }
 `;
 
 const VerticalDivider = styled.div`
@@ -316,53 +312,7 @@ const Hero = () => {
   return (
     <HeroSection>
 
-      <DotField
-        dotRadius={1.5}
-        dotSpacing={14}
-        cursorRadius={500}
-        cursorForce={0.1}
-        bulgeOnly={true}
-        bulgeStrength={67}
-        glowRadius={160}
-        sparkle={false}
-        waveAmplitude={0}
-        gradientFrom="rgba(255, 89, 72, 0.35)"
-        gradientTo="rgba(255, 140, 100, 0.20)"
-      />
-
-      <BandLayer
-        color="#ff5948"
-        speed={0.2}
-        frequency={1}
-        bandWidth={0.14}
-        rotation={90}
-        fadeTop={0.75}
-        iterations={1}
-        intensity={1.25}
-        scale={1}
-        warpStrength={1}
-        yOffset={0.3}
-        mouseInfluence={0.3}
-      />
-
-      <BottomFadeSvg preserveAspectRatio="none" viewBox="0 0 1 1">
-        <defs>
-          <linearGradient id="hero-bottom-fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e1e1e" stopOpacity="0" />
-            <stop offset="50%" stopColor="#1e1e1e" stopOpacity="0" />
-            <stop offset="60%" stopColor="#1e1e1e" stopOpacity="0.03" />
-            <stop offset="68%" stopColor="#1e1e1e" stopOpacity="0.1" />
-            <stop offset="74%" stopColor="#1e1e1e" stopOpacity="0.22" />
-            <stop offset="80%" stopColor="#1e1e1e" stopOpacity="0.38" />
-            <stop offset="85%" stopColor="#1e1e1e" stopOpacity="0.55" />
-            <stop offset="90%" stopColor="#1e1e1e" stopOpacity="0.72" />
-            <stop offset="94%" stopColor="#1e1e1e" stopOpacity="0.87" />
-            <stop offset="97%" stopColor="#1e1e1e" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#1e1e1e" stopOpacity="1" />
-          </linearGradient>
-        </defs>
-        <rect width="1" height="1" fill="url(#hero-bottom-fade)" />
-      </BottomFadeSvg>
+      <SectionBackground id="hero-bottom-fade" pin="bottom" fadeColor="#1e1e1e" />
 
       <HeroContainer>
         <TitleWrapper>

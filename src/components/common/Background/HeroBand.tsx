@@ -74,7 +74,7 @@ void main() {
 }
 `;
 
-export interface HeroBandProps {
+export interface BgBandProps {
     className?: string;
     style?: React.CSSProperties;
     color?: string;
@@ -96,7 +96,7 @@ const BandContainer = styled.div`
   height: 100%;
 `;
 
-const HeroBand = memo(function HeroBand({
+const BgBand = memo(function BgBand({
     className,
     style,
     color = '#A855F7',
@@ -111,7 +111,7 @@ const HeroBand = memo(function HeroBand({
     mouseInfluence = 0.3,
     iterations = 1,
     intensity = 1.25,
-}: HeroBandProps) {
+}: BgBandProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const materialRef = useRef<THREE.ShaderMaterial | null>(null);
     const rafRef = useRef<number | null>(null);
@@ -262,4 +262,4 @@ const HeroBand = memo(function HeroBand({
     return <BandContainer ref={containerRef} className={className} style={style} />;
 });
 
-export default HeroBand;
+export default BgBand;
