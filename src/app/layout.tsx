@@ -8,7 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import PageTransition from "@/components/provider/PageTransition";
 import OnekoCat from "@/components/common/OnekoCat/OnekoCat";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moktubat.vercel.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

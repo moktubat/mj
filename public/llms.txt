@@ -26,8 +26,8 @@ knowledge includes WordPress, Elementor, Next.js, and TypeScript.
 
 ## Pages
 
-- [Home](https://your-domain.com/): Introduction, about, services, selected projects, skills, experience, and process.
-- [Projects](https://your-domain.com/projects): Full list of case studies and completed work.
+- [Home](https://moktubat.vercel.com): Introduction, about, services, selected projects, skills, experience, and process.
+- [Projects](https://moktubat.vercel.comprojects): Full list of case studies and completed work.
 
 ## Contact
 
