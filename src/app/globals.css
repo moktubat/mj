@@ -11,12 +11,15 @@ body {
   height: auto;
   background-color: #bababa;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 html.lenis,
 html.lenis body {
   height: auto;
 }
+
+img, svg { max-width: 100%; }
 
 .lenis {
   scroll-behavior: auto !important;

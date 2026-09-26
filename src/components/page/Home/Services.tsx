@@ -9,7 +9,7 @@ import ServiceImage3 from "@/assets/ServiceImage.webp";
 import ServiceImage4 from "@/assets/ServiceImage.webp";
 
 import { FONT } from "@/styles/font";
-import { breakpoints } from "@/styles/breakpoints";
+import { device } from "@/styles/device";
 
 
 /* ================= SECTION ================= */
@@ -19,11 +19,11 @@ const Section = styled.section`
   background: #D9D9D9;
   overflow: hidden;
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     padding: 80px 10px;
   }
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     padding: 60px 10px;
   }
 `;
@@ -37,13 +37,13 @@ const IntroSection = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 60px;
-
-  @media ${breakpoints.md} {
-    flex-direction: column;
+  margin-bottom: 40px;
+  
+  @media ${device.md} {
+    flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 40px;
+    gap: 8px;
+    margin-bottom: 32px;
   }
 `;
 
@@ -55,17 +55,17 @@ const SubTitle = styled.h2`
   line-height: 84px;
   text-transform: uppercase;
 
-  @media ${breakpoints.lg} {
+  @media ${device.lg} {
     font-size: 60px;
     line-height: 70px;
   }
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     font-size: 48px;
     line-height: 56px;
   }
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     font-size: 36px;
     line-height: 42px;
   }
@@ -76,7 +76,7 @@ const Title = styled.p`
   font-family: ${FONT.oktaNeue};
   font-size: 20px;
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     font-size: 18px;
   }
 `;
@@ -112,11 +112,11 @@ const ServiceCard = styled.button<{ $isActive: boolean }>`
     $isActive ? "0 8px 24px rgba(0, 0, 0, 0.15)" : "0 4px 12px rgba(0, 0, 0, 0.08)"};
   }
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     padding: ${({ $isActive }) => ($isActive ? "32px" : "24px 32px")};
   }
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     padding: ${({ $isActive }) => ($isActive ? "24px" : "20px 24px")};
   }
 `;
@@ -127,13 +127,7 @@ const CardHeader = styled.div<{ $isActive: boolean }>`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
-
-  @media ${breakpoints.md} {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
+  gap: 16px;
 `;
 
 const LeftSection = styled.div`
@@ -141,10 +135,9 @@ const LeftSection = styled.div`
   align-items: center;
   gap: 24px;
   flex: 1;
+  min-width: 0;
 
-  @media ${breakpoints.sm} {
-    gap: 16px;
-  }
+  @media ${device.sm} { gap: 12px; }
 `;
 
 const Number = styled.div<{ $isActive: boolean }>`
@@ -155,11 +148,11 @@ const Number = styled.div<{ $isActive: boolean }>`
   line-height: 1;
   transition: color 0.4s ease;
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     font-size: 40px;
   }
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     font-size: 32px;
   }
 `;
@@ -170,19 +163,12 @@ const ServiceTitle = styled.h3<{ $isActive: boolean }>`
   font-size: 36px;
   font-weight: 500;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   transition: color 0.4s ease;
 
-  @media ${breakpoints.lg} {
-    font-size: 32px;
-  }
-
-  @media ${breakpoints.md} {
-    font-size: 28px;
-  }
-
-  @media ${breakpoints.sm} {
-    font-size: 24px;
-  }
+  @media ${device.lg} { font-size: 30px; }
+  @media ${device.md} { font-size: 26px; }
+  @media ${device.sm} { font-size: 19px; line-height: 1.2; }
 `;
 
 const ArrowIcon = styled.div<{ $isActive: boolean }>`
@@ -200,6 +186,8 @@ const ArrowIcon = styled.div<{ $isActive: boolean }>`
     width: 100%;
     height: 100%;
   }
+
+  flex-shrink: 0;
 
   /* Background shape */
   svg path:nth-child(1) {
@@ -219,10 +207,7 @@ const ArrowIcon = styled.div<{ $isActive: boolean }>`
     transition: stroke 0.4s ease;
   }
 
-  @media ${breakpoints.sm} {
-    width: 48px;
-    height: 48px;
-  }
+  @media ${device.sm} { width: 40px; height: 40px; }
 `;
 
 /* ================= EXPANDED CONTENT ================= */
@@ -253,13 +238,13 @@ const ContentGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 40px;
-  align-items: start;
+  align-items: center;
 
-  @media ${breakpoints.lg} {
+  @media ${device.lg} {
     gap: 32px;
   }
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     grid-template-columns: 1fr;
     gap: 24px;
   }
@@ -273,33 +258,15 @@ const LeftContent = styled.div`
 
 const TagsContainer = styled.div`
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
   padding-top: 2px;
 
-  @media ${breakpoints.sm} {
-    gap: 8px;
-  }
+  @media ${device.sm} { gap: 8px; }
 `;
 
-
-const FirstRow = styled.div`
-  display: flex;
-  gap: 12px;
-
-  @media ${breakpoints.sm} {
-    gap: 8px;
-  }
-`;
-
-const SecondRow = styled.div`
-  display: flex;
-  gap: 12px;
-
-  @media ${breakpoints.sm} {
-    gap: 8px;
-  }
-`;
+const FirstRow = styled.div` display: contents; `;
+const SecondRow = styled.div` display: contents; `;
 
 const Tag = styled.span`
   background: rgba(255, 255, 255, 0.1);
@@ -311,7 +278,7 @@ const Tag = styled.span`
   font-size: 14px;
   text-align: center;
   transition: all 0.3s ease;
-  white-space: nowrap;
+  white-space: normal;
 
   &:hover {
     background: rgba(255, 255, 255, 0.15);
@@ -319,10 +286,7 @@ const Tag = styled.span`
     transform: translateY(-1px);
   }
 
-  @media ${breakpoints.sm} {
-    padding: 6px 14px;
-    font-size: 13px;
-  }
+  @media ${device.sm} { padding: 6px 12px; font-size: 12px; }
 `;
 
 const Description = styled.p`
@@ -332,7 +296,7 @@ const Description = styled.p`
   line-height: 24px;
   transition: color 0.3s ease;
 
-  @media ${breakpoints.sm} {
+  @media ${device.sm} {
     font-size: 14px;
     line-height: 22px;
   }
@@ -342,9 +306,10 @@ const RightContent = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  @media ${breakpoints.md} {
-    margin-top: 20px;
+
+  @media ${device.md} {
+    margin-top: 0;
+    order: -1;
   }
 `;
 
@@ -370,7 +335,7 @@ const ImageWrapper = styled.div`
     transform: scale(1.05);
   }
 
-  @media ${breakpoints.sm} {
+  @media ${device.md} {
     max-width: 100%;
   }
 `;
@@ -397,7 +362,7 @@ const services: Service[] = [
       "Performance Optimization",
     ],
     description:
-      "I'm a passionate Front-End Developer with experience building fast, responsive, and scalable user interfaces using React, Next.js, and modern web technologies.",
+      "As a React and Next.js developer, I build fast, responsive, and scalable front-end interfaces with modern JavaScript, TypeScript, and smooth GSAP-powered animations — optimized for performance and SEO.",
     image: ServiceImage1.src,
   },
   {
@@ -411,35 +376,35 @@ const services: Service[] = [
       "Design Systems",
     ],
     description:
-      "I specialize in turning UI/UX designs into clean, functional, and pixel-perfect interfaces, ensuring smooth interaction and consistent user experience across all devices.",
+      "I convert Figma and Adobe XD designs into clean, pixel-perfect, and fully responsive React/Next.js interfaces using Tailwind CSS, ensuring a consistent user experience across all devices.",
     image: ServiceImage2.src,
   },
   {
     id: 3,
-    title: "Full-Stack Solutions",
+    title: "Full-Stack Development",
     tags: [
       "Node.js",
-      "Express",
+      "Express.js",
       "MongoDB",
       "REST APIs",
       "Authentication",
     ],
     description:
-      "I'm a passionate Front-End Developer with experience building dynamic, responsive, and modern web applications using React and Node.js.",
+      "With strong hands-on experience in Node.js, Express.js, and MongoDB, I build secure RESTful APIs, authentication systems, and full-stack MERN applications from database to deployment.",
     image: ServiceImage3.src,
   },
   {
     id: 4,
-    title: "WordPress Customization",
+    title: "WordPress Development",
     tags: [
+      "WordPress",
       "Elementor",
       "WooCommerce",
       "Custom Themes",
-      "Performance Optimization",
       "SEO Ready",
     ],
     description:
-      "I build and customize WordPress websites with a focus on performance, flexibility, and clean design, using modern tools and custom solutions tailored to your needs.",
+      "I build and customize WordPress websites and WooCommerce online stores using Elementor, focusing on performance, flexibility, and SEO-friendly, easy-to-manage designs tailored to your needs.",
     image: ServiceImage4.src,
   },
 ];
@@ -471,10 +436,9 @@ export default function Services() {
                 $isActive={isActive}
                 aria-expanded={isActive}
                 onMouseEnter={(e) => {
+                  if (!window.matchMedia("(hover: hover)").matches) return;
                   const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportMiddle = window.innerHeight / 2;
-
-                  setExpandFrom(rect.top < viewportMiddle ? "top" : "bottom");
+                  setExpandFrom(rect.top < window.innerHeight / 2 ? "top" : "bottom");
                   setActiveId(service.id);
                 }}
                 onClick={() => {

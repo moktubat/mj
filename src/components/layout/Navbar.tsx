@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, cubicBezier, motion } from 'framer-motion';
 import Magnetic from '@/components/common/Magnetic';
@@ -8,6 +8,7 @@ import styled from 'styled-components';
 import { breakpoints } from '@/styles/breakpoints';
 import { FONT } from '@/styles/font';
 import Link from 'next/link';
+import { device } from '@/styles/device';
 
 /* ─── Animations ─── */
 const menuSlide = {
@@ -47,18 +48,15 @@ const socialLinks = [
 /* ─── Header ─── */
 const HeaderBar = styled.header`
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 0; left: 0; right: 0;
   z-index: 9900;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px;
+  padding: 20px;
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    padding: 16px 24px;
-  }
+  @media ${device.md} { padding: 16px 10px; }
+  @media ${device.sm} { padding: 12px 10px; }
 `;
 
 
@@ -73,32 +71,42 @@ const MenuBtn = styled.button`
 
 /* ─── Slide-out Menu Panel ─── */
 const Menu = styled(motion.div)`
-  font-family: Lexend, sans-serif;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background-color: rgb(41, 41, 41);
   position: fixed;
-  right: 0;
-  top: 0;
+  right: 0; top: 0;
   color: white;
   z-index: 150;
-  min-width: 400px;
+  width: 100vw;
+  max-width: 100%;
+  overflow-x: hidden;
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    min-width: 100vw;
+  &::-webkit-scrollbar { display: none; }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  @media ${device.md} {
+    width: 70%;
   }
 `;
 
 const NavWrapper = styled.div`
   box-sizing: border-box;
-  height: 100%;
+  min-height: 100%;
   padding: 80px 110px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 40px;
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    padding: 50px;
-  }
+  @media ${device.lg} { padding: 80px 64px; }
+  @media ${device.md} { padding: 40px 40px 32px; }
+  @media ${device.sm} { padding: 20px 40px 24px; }
 `;
 
 const NavList = styled.div`
@@ -108,9 +116,8 @@ const NavList = styled.div`
   gap: 8px;
   margin-top: 40px;
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    font-size: 36px;
-  }
+  @media ${device.md} { font-size: 32px; line-height: 44px; }
+  @media ${device.sm} { font-size: 26px; line-height: 38px; }
 `;
 
 const SectionHeader = styled.div`
@@ -129,11 +136,10 @@ const SectionHeader = styled.div`
 
 const SocialList = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 24px;
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    gap: 16px;
-  }
+  @media ${device.md} { gap: 12px 16px; }
 `;
 
 const SocialLink = styled(Link)`
@@ -170,7 +176,6 @@ const Indicator = styled(motion.div)`
   left: -25px;
 `;
 
-
 const NavLink = styled(Link)`
   text-decoration: none;
   color: #d9d9d9;
@@ -193,14 +198,14 @@ const NavLink = styled(Link)`
     font-size: 32px;
     line-height: 44px;
   }
+
+  @media screen and (max-width: ${breakpoints.sm}) {
+    font-size: 24px;
+    line-height: 32px;
+  }
 `;
 
-const MenuLabelWrapper = styled.div`
-  position: relative;
-  overflow: hidden;
-`;
-
-const MenuLabelBase = styled.span`
+const MenuLabel = styled.span`
   font-family: ${FONT.oktaNeue};
   font-size: 32px;
   font-weight: 400;
@@ -208,53 +213,34 @@ const MenuLabelBase = styled.span`
   text-transform: uppercase;
   display: block;
   white-space: nowrap;
+  color: #FF5948;
 
   @media screen and (max-width: ${breakpoints.md}) {
     font-size: 20px;
   }
-`;
 
-const MenuLabelDark = styled(MenuLabelBase)`
-  color: #e7e7e7;
-`;
-
-const MenuLabelLight = styled(MenuLabelBase)`
-  color: #1e1e1e;
-  position: absolute;
-  inset: 0;
+  @media screen and (max-width: ${breakpoints.sm}) {
+    font-size: 16px;
+  }
 `;
 
 const LogoWrapper = styled.div`
-  position: relative;
   display: flex;
   align-items: center;
 `;
 
-const LogoBase = styled(Link)`
+const Logo = styled(Link)`
   display: flex;
   align-items: center;
+  color: #e7e7e7; /* fixed color, no theme switching */
 
   svg {
     width: 61px;
     height: 68px;
   }
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    svg {
-      width: 44px;
-      height: 49px;
-    }
-  }
-`;
-
-const LogoDark = styled(LogoBase)`
-  color: #e7e7e7;
-`;
-
-const LogoLight = styled(LogoBase)`
-  position: absolute;
-  inset: 0;
-  color: #1e1e1e;
+  @media ${device.md} { svg { width: 44px; height: 49px; } }
+  @media ${device.sm} { svg { width: 36px; height: 40px; } }
 `;
 
 /* ─── SVG Curve ─── */
@@ -266,12 +252,16 @@ const SvgCurve = styled.svg`
   height: 100%;
   stroke: none;
   fill: rgb(41, 41, 41);
+
+  @media ${device.md} {
+    display: none;
+  }
 `;
 
 const MJLogoSVG = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="61" height="68" viewBox="0 0 61 68" fill="none">
     <g clipPath="url(#clip0_2249_7747)">
-      <path d="M42.2932 0L42.0757 30.7923C42.0757 40.7828 33.9801 48.9683 23.8172 48.9683L0.00195312 49.1826V68L23.9496 67.7857C44.327 67.7857 61.0004 51.395 61.0004 31.3628V0H42.2932Z" fill="currentColor" />
+      <path d="M42.2932 0L42.0757 30.7923C42.0757 40.7828 33.9801 48.9683 23.8172 48.9683L0.00195312 49.1826V68L23.9496 67.7857C44.327 67.7857 61.0004 51.395 61.0004 31.3628V0H42.2932Z" fill="#FF5948" />
       <path d="M39.6599 28.5075V0L21.123 17.8953V46.4028C31.3604 46.4028 39.6599 39.5362 39.6599 28.5075Z" fill="#FF5948" />
       <path d="M18.5368 17.8953L0 0V46.4028H18.5368V17.8953Z" fill="#FF5948" />
     </g>
@@ -290,95 +280,22 @@ export default function Navbar() {
   const [isActive, setIsActive] = useState(false);
   const pathname = usePathname();
   const [selectedIndicator, setSelectedIndicator] = useState(pathname);
-  const [navTheme, setNavTheme] = useState<'light' | 'dark'>('dark');
-  const [clipY, setClipY] = useState<{ y: number; incomingTheme: 'light' | 'dark' } | null>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
-  const [logoClipY, setLogoClipY] = useState<{ y: number; incomingTheme: 'light' | 'dark' } | null>(null);
-
+  const height = typeof window !== 'undefined' ? window.innerHeight : 800;
 
   useEffect(() => {
-    const update = () => {
-      if (!labelRef.current || !logoRef.current) return;
-
-      const sections = document.querySelectorAll<HTMLElement>("[data-navbar-theme]");
-
-      const labelRect = labelRef.current.getBoundingClientRect();
-      const logoRect = logoRef.current.getBoundingClientRect();
-
-      const labelMid = labelRect.top + labelRect.height / 2;
-
-      let nextTheme: "light" | "dark" = "dark";
-
-      let nextClip: { y: number; incomingTheme: "light" | "dark" } | null = null;
-      let nextLogoClip: { y: number; incomingTheme: "light" | "dark" } | null = null;
-
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const theme = section.dataset.navbarTheme as "light" | "dark";
-
-        if (rect.top <= labelMid && rect.bottom >= labelMid) {
-          nextTheme = theme;
-        }
-
-        if (!isActive) {
-          const labelOverlap =
-            Math.min(rect.bottom, labelRect.bottom) -
-            Math.max(rect.top, labelRect.top);
-
-          if (labelOverlap > 0 && !nextClip) {
-            const y =
-              ((Math.max(rect.top, labelRect.top) - labelRect.top) /
-                labelRect.height) *
-              100;
-
-            nextClip = {
-              y,
-              incomingTheme: theme,
-            };
-          }
-
-          const logoOverlap =
-            Math.min(rect.bottom, logoRect.bottom) -
-            Math.max(rect.top, logoRect.top);
-
-          if (logoOverlap > 0 && !nextLogoClip) {
-            const y =
-              ((Math.max(rect.top, logoRect.top) - logoRect.top) /
-                logoRect.height) *
-              100;
-
-            nextLogoClip = {
-              y,
-              incomingTheme: theme,
-            };
-          }
-        }
-      });
-
-      if (!isActive) {
-        setNavTheme(nextTheme);
-        setClipY(nextClip);
-        setLogoClipY(nextLogoClip);
-      }
-    };
-
-    update();
-
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    window.addEventListener("load", update);
-
-    document.fonts?.ready.then(update);
-
+    if (isActive) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      window.removeEventListener("load", update);
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
   }, [isActive]);
 
-  const height = typeof window !== 'undefined' ? window.innerHeight : 800;
   const initialPath = `M100 0 L100 ${height} Q-100 ${height / 2} 100 0`;
   const targetPath = `M100 0 L100 ${height} Q100 ${height / 2} 100 0`;
   const curve = {
@@ -392,26 +309,10 @@ export default function Navbar() {
   return (
     <>
       <HeaderBar>
-        <LogoWrapper ref={logoRef}>
-          <LogoDark href="/">
+        <LogoWrapper>
+          <Logo href="/">
             <MJLogoSVG />
-          </LogoDark>
-          <LogoLight
-            href="/"
-            style={{
-              clipPath: isActive
-                ? 'inset(0 0 100% 0)'
-                : logoClipY !== null
-                  ? logoClipY.incomingTheme === 'light'
-                    ? `inset(${logoClipY.y}% 0 0 0)`
-                    : `inset(0 0 ${100 - logoClipY.y}% 0)`
-                  : navTheme === 'light'
-                    ? 'inset(0 0 0 0)'
-                    : 'inset(0 0 100% 0)',
-            }}
-          >
-            <MJLogoSVG />
-          </LogoLight>
+          </Logo>
         </LogoWrapper>
         <Magnetic>
           <MenuBtn
@@ -419,24 +320,7 @@ export default function Navbar() {
             aria-expanded={isActive}
             aria-label={isActive ? "Close menu" : "Open menu"}
           >
-            <MenuLabelWrapper ref={labelRef}>
-              <MenuLabelDark>{isActive ? 'Close' : 'Menu'}</MenuLabelDark>
-              <MenuLabelLight
-                style={{
-                  clipPath: isActive
-                    ? 'inset(0 0 100% 0)'
-                    : clipY !== null
-                      ? clipY.incomingTheme === 'light'
-                        ? `inset(${clipY.y}% 0 0 0)`
-                        : `inset(0 0 ${100 - clipY.y}% 0)`
-                      : navTheme === 'light'
-                        ? 'inset(0 0 0 0)'
-                        : 'inset(0 0 100% 0)',
-                }}
-              >
-                {isActive ? 'Close' : 'Menu'}
-              </MenuLabelLight>
-            </MenuLabelWrapper>
+            <MenuLabel>{isActive ? 'Close' : 'Menu'}</MenuLabel>
           </MenuBtn>
         </Magnetic>
       </HeaderBar>

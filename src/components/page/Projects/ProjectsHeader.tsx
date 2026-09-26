@@ -1,3 +1,5 @@
+"use client"
+
 import { breakpoints } from "@/styles/breakpoints";
 import { FONT } from "@/styles/font";
 import { useRef } from "react";
@@ -25,15 +27,15 @@ const ProjectsContainer = styled.div`
 `;
 
 const IntroSection = styled.div`
-width: 100%;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
+  
   @media (max-width: ${breakpoints.md}) {
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 16px;
+    gap: 8px;
   }
 `;
 

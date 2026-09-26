@@ -1,26 +1,24 @@
 "use client";
-import { breakpoints } from "@/styles/breakpoints";
 import { FONT } from "@/styles/font";
 import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import { SplitText } from "gsap/SplitText";
+import { device } from "@/styles/device";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const AboutSection = styled.section`
   padding: 100px 10px;
-    background: #D9D9D9;
-    overflow: hidden;
-  
-    @media ${breakpoints.md} {
-      padding: 80px 10px;
-    }
-  
-    @media ${breakpoints.sm} {
-      padding: 60px 10px;
-    }
+  background: #d9d9d9;
+  overflow: hidden;
+
+  @media ${device.md} { padding: 80px 10px; }
+  @media ${device.sm} { padding: 60px 10px; }
 `;
+
 
 const AboutContainer = styled.div`
   max-width: 1320px;
@@ -32,6 +30,8 @@ const IntroSection = styled.div`
   flex-direction: column;
   gap: 36px;
   margin-bottom: 60px;
+
+  @media ${device.md} { gap: 24px; margin-bottom: 40px; }
 `;
 
 const Tag = styled.p`
@@ -50,6 +50,10 @@ const IntroHeading = styled.h2`
   line-height: 72px;
   text-transform: uppercase;
   margin: 0;
+
+  @media ${device.lg} { font-size: 52px; line-height: 60px; }
+  @media ${device.md} { font-size: 40px; line-height: 48px; }
+  @media ${device.sm} { font-size: 28px; line-height: 34px; }
 `;
 
 const ContentSection = styled.div`
@@ -59,16 +63,22 @@ const ContentSection = styled.div`
   margin-bottom: 60px;
   flex-wrap: wrap;
   align-items: flex-end;
+
+  @media ${device.md} { gap: 32px; margin-bottom: 40px; }
 `;
 
 const LeftContent = styled.p`
   color: #6a6a6a;
   font-family: ${FONT.oktaNeue};
   font-size: 24px;
-  font-weight: 400;
   line-height: 32px;
   margin: 0;
-  flex: 1;
+  flex: 1 1 320px;
+
+  br { display: none; }   /* forced line breaks look bad when narrow */
+
+  @media ${device.lg} { font-size: 20px; line-height: 28px; }
+  @media ${device.sm} { font-size: 17px; line-height: 26px; }
 `;
 
 const RightContent = styled.div`
@@ -76,6 +86,8 @@ const RightContent = styled.div`
   flex-direction: column;
   gap: 12px;
   min-width: 300px;
+
+  @media ${device.md} { width: 100%; min-width: 0; }
 `;
 
 const ContactItem = styled.div`
@@ -153,6 +165,9 @@ const CountSection = styled.div`
   justify-content: space-between;
   gap: 80px;
   flex-wrap: wrap;
+
+  @media ${device.lg} { gap: 40px; }
+  @media ${device.md} { gap: 32px 24px; justify-content: center; }
 `;
 
 const CountBox = styled.div`
@@ -171,15 +186,20 @@ const CountNumber = styled.div`
   letter-spacing: -3.68px;
   text-transform: uppercase;
   text-align: center;
+
+  @media ${device.lg} { font-size: 72px; line-height: 72px; letter-spacing: -2.5px; }
+  @media ${device.sm} { font-size: 52px; line-height: 52px; letter-spacing: -1.5px; }
 `;
 
 const CountLabel = styled.div`
   color: #6a6a6a;
   font-family: ${FONT.oktaNeue};
   font-size: 24px;
-  font-weight: 400;
   line-height: 28px;
   text-align: center;
+
+  @media ${device.md} { font-size: 18px; line-height: 24px; }
+  @media ${device.sm} { font-size: 15px; }
 `;
 
 // SVG Icons
@@ -219,57 +239,66 @@ const About = () => {
   const [yearsCount, setYearsCount] = useState(0);
   const [projectsCount, setProjectsCount] = useState(0);
   const [clientsCount, setClientsCount] = useState(0);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // --- Text animation ---
-    const heading = headingRef.current;
-    if (heading) {
-      const text = heading.textContent ?? "";
-      heading.innerHTML = text
-        .split("")
-        .map((char) => `<span>${char}</span>`)
-        .join("");
+    const ctx = gsap.context(() => {
+      const storyFillEl = document.querySelector(".story-fill");
+      let storySplit: SplitText | null = null;
 
-      const spans = heading.querySelectorAll("span");
+      if (storyFillEl) {
+        storySplit = SplitText.create(storyFillEl, {
+          type: "words,chars",
+        });
 
-      gsap.set(spans, { opacity: 0.1, color: "#1E1E1E" });
-      gsap.to(spans, {
-        scrollTrigger: {
-          trigger: heading,
-          start: "top 70%",
-          end: "bottom 30%",
-          scrub: 1,
-        },
-        opacity: 1,
-        color: "#1E1E1E",
-        stagger: 0.03,
-      });
-    }
+        gsap.set(storySplit.chars, {
+          color: "#afafaf4D",
+        });
 
-    const para = document.querySelector(".about-text");
-    if (para) {
-      let clutter = "";
-      para.textContent.split("").forEach((e) => {
-        clutter += `<span>${e}</span>`;
-      });
-      para.innerHTML = clutter;
+        gsap.set(storySplit.words, {
+          whiteSpace: "nowrap",
+        });
 
-      gsap.set(".about-text span", { opacity: 0.1, color: "#1E1E1E" });
-      gsap.to(".about-text span", {
-        scrollTrigger: {
-          trigger: ".about-text",
-          start: "top 70%",
-          end: "bottom 30%",
-          scrub: 1,
-        },
-        opacity: 1,
-        color: "#1E1E1E",
-        stagger: 0.03,
-      });
-    }
+        gsap.to(storySplit.chars, {
+          color: "#1e1e1e",
+          stagger: 0.02,
+          ease: "none",
+          scrollTrigger: {
+            trigger: storyFillEl,
+            start: "top 80%",
+            end: "bottom 35%",
+            scrub: true,
+          },
+        });
+      }
 
-    // --- Count animation ---
+      const para = document.querySelector(".about-text");
+      if (para) {
+        let clutter = "";
+        para.textContent!.split("").forEach((e) => {
+          clutter += `<span>${e}</span>`;
+        });
+        para.innerHTML = clutter;
+
+        gsap.set(".about-text span", { opacity: 0.1, color: "#1E1E1E" });
+        gsap.to(".about-text span", {
+          scrollTrigger: {
+            trigger: ".about-text",
+            start: "top 70%",
+            end: "bottom 30%",
+            scrub: 1,
+          },
+          opacity: 1,
+          color: "#1E1E1E",
+          stagger: 0.03,
+        });
+      }
+
+      return () => {
+        if (storySplit) storySplit.revert();
+      };
+    }, sectionRef);
+
     const animateCount = (
       target: number,
       setter: React.Dispatch<React.SetStateAction<number>>,
@@ -279,7 +308,6 @@ const About = () => {
       const increment = target / steps;
       const stepDuration = duration / steps;
       let current = 0;
-
       const timer = setInterval(() => {
         current += increment;
         if (current >= target) {
@@ -289,7 +317,6 @@ const About = () => {
           setter(Math.floor(current));
         }
       }, stepDuration);
-
       return timer;
     };
 
@@ -298,26 +325,26 @@ const About = () => {
     const timer3 = animateCount(30, setClientsCount);
 
     return () => {
+      ctx.revert();
       clearInterval(timer1);
       clearInterval(timer2);
       clearInterval(timer3);
     };
-
   }, []);
 
   return (
     <AboutSection>
       <AboutContainer>
-        <IntroSection>
+        <IntroSection ref={sectionRef}>
           <Tag>[About]</Tag>
-          <IntroHeading ref={headingRef}>
+          <IntroHeading className="story-fill">
             A Passionate Front-End Developer Crafting Modern, Responsive, and Interactive Websites.
           </IntroHeading>
         </IntroSection>
 
         <ContentSection>
           <LeftContent>
-            I&apos;m a passionate Front-End Developer with experience <br /> building dynamic, responsive, and modern web <br /> applications using React and Node.js.
+            I&apos;m a passionate Front-End Developer with experience <br /> building dynamic, responsive, and modern web <br /> applications using React, Next.js, Node.js, and Express.js — <br /> with additional experience in WordPress and Elementor.
           </LeftContent>
 
           <RightContent>

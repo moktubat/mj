@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { breakpoints } from "@/styles/breakpoints";
 import ProjectCard from "@/components/common/ProjectCard";
 import projectsData from "@/components/common/projects.data";
+import { device } from "@/styles/device";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,14 +34,8 @@ const Grid = styled.div`
   grid-template-columns: repeat(2, 1fr);
   gap: 32px;
 
-  @media (max-width: 1000px) {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    gap: 16px;
-  }
+  @media ${device.lg} { grid-template-columns: 1fr; gap: 20px; }
+  @media ${device.sm} { gap: 16px; }
 `;
 
 /* ================= COMPONENT ================= */

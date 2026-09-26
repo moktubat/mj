@@ -13,6 +13,7 @@ import clientLogo3 from "@/assets/clientLogo3.png";
 import Image from "next/image";
 import gsap from "gsap";
 import { useRef, useState, useEffect, useCallback } from "react";
+import { device } from "@/styles/device";
 
 /* ------------------------------------------------
    STYLES
@@ -46,6 +47,9 @@ const SliderArea = styled.div`
   align-items: center;
   gap: 60px;
   margin-top: 24px;
+
+  @media ${device.lg} { gap: 32px; }
+  @media ${device.md} { flex-wrap: wrap; gap: 24px; }
 `;
 
 const PrevButton = styled.div`
@@ -70,6 +74,9 @@ const Slide = styled.div`
   align-items: center;
   cursor: grab;
   user-select: none;
+  min-width: 0;
+
+  @media ${device.md} { order: -1; width: 100%; }
 `;
 
 const Quote = styled.p`
@@ -80,8 +87,10 @@ const Quote = styled.p`
   color: #1e1e1e;
   margin-top: 20px;
   text-align: center;
-  white-space: normal;
   word-break: break-word;
+
+  @media ${device.md} { font-size: 24px; }
+  @media ${device.sm} { font-size: 19px; }
 `;
 
 const Author = styled.div`
@@ -89,6 +98,8 @@ const Author = styled.div`
   justify-content: center;
   align-items: center;
   margin-top: 40px;
+
+  @media ${device.sm} { font-size: 22px; }
 `;
 
 const AuthorRole = styled.p`

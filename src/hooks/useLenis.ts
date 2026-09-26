@@ -19,18 +19,29 @@ export const useLenis = () => {
       lerp: 0.1,
     });
 
-    // Keep ScrollTrigger's cached positions in lockstep with Lenis
     lenis.on("scroll", ScrollTrigger.update);
 
-    // Drive Lenis from the SAME clock GSAP uses, instead of its own rAF
     const update = (time: number) => {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
 
+    const onResize = () => {
+      lenis.resize();
+      ScrollTrigger.refresh();
+    };
+    const onScrollTriggerRefresh = () => lenis.resize();
+
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    ScrollTrigger.addEventListener("refresh", onScrollTriggerRefresh);
+
     return () => {
       gsap.ticker.remove(update);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      ScrollTrigger.removeEventListener("refresh", onScrollTriggerRefresh);
       lenis.destroy();
     };
   }, []);

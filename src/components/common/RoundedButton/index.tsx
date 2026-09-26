@@ -37,6 +37,18 @@ const ButtonWrapper = styled.div`
   &:hover p {
     color: white;
   }
+
+  @media (max-width: 768px) {
+    width: 60px;
+    height: 60px;
+    margin: 12px;
+  }
+
+  @media (max-width: 480px) {
+    width: 52px;
+    height: 52px;
+    margin: 8px;
+  }
 `;
 
 const Circle = styled.div`

@@ -12,6 +12,7 @@ import projectsData from "@/components/common/projects.data";
 import { Project } from "@/types/project";
 import Link from "next/link";
 import { useIntroReveal } from "@/hooks/useIntroReveal";
+import { device } from "@/styles/device";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -41,11 +42,12 @@ const IntroSection = styled.div`
   justify-content: space-between;
   align-items: center;
   margin-bottom: 40px;
-
+  
   @media (max-width: ${breakpoints.md}) {
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 16px;
+    gap: 8px;
+    margin-bottom: 32px;
   }
 `;
 
@@ -85,14 +87,8 @@ const Grid = styled.div`
   grid-template-columns: repeat(2, 1fr);
   gap: 32px;
 
-  @media (max-width: 1000px) {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    gap: 16px;
-  }
+  @media ${device.lg} { grid-template-columns: 1fr; gap: 20px; }
+  @media ${device.sm} { gap: 16px; }
 `;
 
 const ButtonContainer = styled.div`
@@ -115,6 +111,11 @@ const ButtonText = styled.p`
   padding: 16px 20px;
   border-radius: 100px;
   background: #ff5948;
+
+  @media (max-width: ${breakpoints.sm}) {
+    font-size: 15px;
+    padding: 12px 16px;
+  }
 `;
 
 const ButtonIcon = styled.div`
@@ -136,6 +137,14 @@ const ButtonIcon = styled.div`
     width: 24px;
     height: 24px;
     transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  @media (max-width: ${breakpoints.sm}) {
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+
+    svg { width: 18px; height: 18px; }
   }
 `;
 

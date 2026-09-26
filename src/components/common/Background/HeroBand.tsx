@@ -196,7 +196,7 @@ const BgBand = memo(function BgBand({
         }
 
         const handlePointer = (e: MouseEvent) => {
-            const r = rectRef.current;
+            const r = container.getBoundingClientRect();
             const x = ((e.clientX - r.left) / r.width) * 2 - 1;
             const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
             pointerTarget.current.set(x, y);

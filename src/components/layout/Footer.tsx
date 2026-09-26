@@ -1,7 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
 import styled from "styled-components";
-import { breakpoints } from "@/styles/breakpoints";
 
 import PhoneIcon from "@/assets/phone.svg";
 import MailIcon from "@/assets/mail.svg";
@@ -13,21 +12,20 @@ import MahadyIcon from "@/assets/mahady.svg";
 import { FONT } from "@/styles/font";
 import SectionBackground from "@/components/common/Background/SectionBackground";
 import gsap from "gsap";
+import { device } from "@/styles/device";
 
 
 const FooterSection = styled.footer`
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 1;
   background-color: #1e1e1e;
   padding: 80px 10px 32px;
   color: #fff;
-  overflow: hidden; /* Add this */
-  
+  overflow: hidden;
+
   /* Premium fade/blur effect when content overlaps */
   transition: opacity 0.4s ease, filter 0.4s ease;
   
-  /* Optional: slight blur when covered */
   &::before {
     content: '';
     position: absolute;
@@ -35,10 +33,13 @@ const FooterSection = styled.footer`
     left: 0;
     right: 0;
     height: 100px;
-    background: linear-gradient(to bottom, transparent, rgba(30, 30, 30, 0.3));
+    background: linear-gradient(to bottom, transparent, rgba(30, 30, 30, 0.8));
     pointer-events: none;
-    z-index: 1; /* Add this */
+    z-index: 1;
   }
+
+  @media ${device.lg} { position: relative; }
+  @media ${device.md} { padding: 60px 10px 24px; }
 `;
 
 const FooterContainer = styled.div`
@@ -47,8 +48,10 @@ const FooterContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 48px;
-  position: relative; /* Add this */
-  z-index: 3; /* Add this */
+  position: relative;
+  z-index: 3;
+
+  @media ${device.md} { gap: 36px; }
 `;
 
 const TopSection = styled.div`
@@ -60,10 +63,7 @@ const TopSection = styled.div`
   gap: 16px;
   align-items: center;
 
-  @media (max-width: ${breakpoints.lg}) {
-    flex-direction: column;
-    gap: 12px;
-  }
+  @media ${device.lg} { flex-direction: column; gap: 12px; }
 `;
 
 const ContactText = styled.h2`
@@ -72,6 +72,8 @@ const ContactText = styled.h2`
   font-size: 30px;
   font-weight: 600;
   text-transform: uppercase;
+
+  @media ${device.sm} { font-size: 22px; }
 `;
 
 const ContactIcons = styled.div`
@@ -102,7 +104,7 @@ const IconWrapper = styled.a`
     height: 16px;
   }
 
-  &::after {
+  &::after { /* unchanged tooltip styles */
     content: attr(data-tooltip);
     position: absolute;
     bottom: calc(100% + 10px);
@@ -137,26 +139,38 @@ const IconWrapper = styled.a`
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
+
+  @media ${device.sm} {
+    width: 28px;
+    height: 28px;
+    svg { width: 14px; height: 14px; }
+  }
 `;
 
 const MiddleSection = styled.div`
   display: flex;
   gap: 180px;
   flex-wrap: wrap;
+
+  @media ${device.xl} { gap: 100px; }
+  @media ${device.lg} { gap: 48px; }
 `;
 
 const LeftMiddle = styled.div`
   display: flex;
   flex-direction: column;
   max-width: 616px;
+  min-width: 0;
+
+  @media ${device.lg} { max-width: 100%; }
 `;
 
 const GetInTouch = styled.h3`
   color: #fff;
   font-family: ${FONT.alphaLyrae};
-  font-size: 90px;
+  font-size: clamp(40px, 7vw, 90px);
   font-weight: 500;
-  line-height: 124px;
+  line-height: 1.35;
   text-transform: uppercase;
   transform: scaleX(0.96);
   transform-origin: left;
@@ -179,10 +193,12 @@ const Divider = styled.hr`
 const LeftText = styled.p`
   font-family: ${FONT.oktaNeue};
   font-size: 18px;
-  font-weight: 400;
   line-height: 28px;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 24px;
+
+  br { display: none; }
+  @media ${device.sm} { font-size: 16px; line-height: 24px; }
 `;
 
 const SocialIcons = styled.div`
@@ -204,10 +220,19 @@ const SocialIconWrapper = styled.a`
     width: 24px;
     height: 24px;
   }
+
+  @media ${device.sm} {
+    width: 34px;
+    height: 34px;
+    svg { width: 18px; height: 18px; }
+  }
 `;
 
 const RightMiddle = styled.div`
   margin-top: 24px;
+  min-width: 0;
+
+  @media ${device.lg} { margin-top: 0; }
 `;
 
 const RightTitle = styled.h4`
@@ -220,6 +245,10 @@ const RightTitle = styled.h4`
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 16px;
+  overflow-wrap: anywhere;
+
+  @media ${device.md} { font-size: 20px; line-height: 28px; }
+  @media ${device.sm} { font-size: 16px; line-height: 24px; }
 `;
 
 const ContactLink = styled.a`
@@ -232,11 +261,13 @@ const ContactLink = styled.a`
   text-transform: uppercase;
   transform: scaleX(0.96);
   transform-origin: left;
+  overflow-wrap: anywhere;
   transition: color 0.3s ease;
 
-  &:hover {
-    color: #ff5948;
-  }
+  &:hover { color: #ff5948; }
+
+  @media ${device.md} { font-size: 20px; line-height: 28px; }
+  @media ${device.sm} { font-size: 16px; line-height: 24px; }
 `;
 
 const NavLinks = styled.nav`
@@ -245,6 +276,8 @@ const NavLinks = styled.nav`
   gap: 8px;
   margin-top: 100px;
   flex-wrap: wrap;
+
+  @media ${device.lg} { margin-top: 32px; }
 `;
 
 const NavLink = styled.a`
@@ -285,9 +318,10 @@ const NavLink = styled.a`
   &:visited {
     color: rgba(255, 255, 255, 0.9);
   }
+
+  @media ${device.md} { font-size: 22px; }
+  @media ${device.sm} { font-size: 18px; }
 `;
-
-
 
 const FooterDivider = styled.hr`
   border: 0;
@@ -307,7 +341,10 @@ const BottomSection = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+  gap: 8px 16px;
   margin-top: -20px;
+
+  @media ${device.sm} { flex-direction: column; align-items: flex-start; margin-top: -12px; }
 `;
 
 const BottomLeft = styled.p`
@@ -316,6 +353,8 @@ const BottomLeft = styled.p`
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
+
+  @media ${device.sm} { font-size: 14px; line-height: 20px; }
 `;
 
 const BottomRight = styled.div`
@@ -422,8 +461,8 @@ const Footer = () => {
             <GetInTouch>GET IN TOUCH</GetInTouch>
             <Divider />
             <LeftText>
-              A Freelance Front-End Developer based in Dhaka, specializing in <br />
-              building modern, sustainable, and high-performing websites.
+              A Freelance Front-End Developer based in Dhaka, specializing in React, Next.js, <br />
+              and the MERN stack — building modern, sustainable, and high-performing websites.
             </LeftText>
             <SocialIcons>
               <SocialIconWrapper

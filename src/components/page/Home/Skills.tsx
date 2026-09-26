@@ -19,49 +19,62 @@ import {
   ReactJsBubble,
 } from "@/components/common/skillsBubbles";
 import { FONT } from "@/styles/font";
+import { device } from "@/styles/device";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---------------- STYLED COMPONENTS ---------------- */
+const pct = (px: number) => `${((px / 1320) * 100).toFixed(2)}%`;
+
 const Section = styled.section`
-  background: #D9D9D9;
-  padding: 100px 10px 70px 10px;
+  background: #d9d9d9;
+  padding: 100px 10px 70px;
+
+  @media ${device.md} { padding: 80px 10px 50px; }
 `;
 
 const Container = styled.main`
   max-width: 1320px;
-  margin: 0 auto;
+  margin: 0 auto 50px;
   position: relative;
-  height: 740px;
-  margin-bottom: 50px;
+  aspect-ratio: 1320 / 740;
   display: flex;
   justify-content: center;
   align-items: center;
+
+  @media ${device.md} {
+    aspect-ratio: auto;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 0;
+  }
 `;
 
 const Title = styled.h2`
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 50%; left: 50%;
   transform: translate(-50%, -50%) scaleX(0.95);
   font-family: ${FONT.alphaLyrae};
-  font-size: 52px;
+  font-size: clamp(28px, 3.9vw, 52px);
   font-weight: 500;
-  line-height: 48px;
+  line-height: 1;
   text-transform: uppercase;
   text-align: center;
+  z-index: 5;
 
-  span:first-child {
-    color: #ff5948;
-  }
-  span:last-child {
-    color: #1e1e1e;
-  }
+  span:first-child { color: #ff5948; }
+  span:last-child  { color: #1e1e1e; }
 
-  @media (max-width: 768px) {
+  @media ${device.md} {
+    position: static;
+    transform: none;
+    width: 100%;
+    margin-bottom: 24px;
     font-size: 40px;
-    line-height: 38px;
   }
+  @media ${device.sm} { font-size: 32px; }
 `;
 
 const Bubble = styled.figure`
@@ -69,16 +82,23 @@ const Bubble = styled.figure`
   cursor: pointer;
   transition: transform 0.3s ease;
 
-  &:hover {
-    transform: scale(1.05) !important;
-    z-index: 10;
-  }
+  &:hover { transform: scale(1.05) !important; z-index: 10; }
 
   svg {
     display: block;
+    width: 100%;
+    height: auto;
     filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
     transition: fill 0.4s ease;
   }
+
+  @media ${device.md} {
+    position: static;
+    width: calc(25% - 12px) !important;
+    top: auto !important; left: auto !important;
+    right: auto !important; bottom: auto !important;
+  }
+  @media ${device.sm} { width: calc(33.33% - 12px) !important; }
 
   /* JavaScript - Yellow */
   &.js:hover svg > path:first-child {
@@ -313,51 +333,51 @@ const Skills: React.FC = () => {
         </Title>
 
         {/* ---------------- BUBBLES ---------------- */}
-        <Bubble ref={addToRefs} className="bubble next" style={{ top: "49%", left: "0%", width: "215px" }}>
+        <Bubble ref={addToRefs} className="bubble next" style={{ top: "49%", left: "0%", width: pct(215) }}>
           <NextJsBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble js" style={{ top: "1%", left: "3%", width: "270px" }}>
+        <Bubble ref={addToRefs} className="bubble js" style={{ top: "1%", left: "3%", width: pct(270) }}>
           <JavaScriptBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble mongo" style={{ bottom: "43%", left: "15%", width: "200px" }}>
+        <Bubble ref={addToRefs} className="bubble mongo" style={{ bottom: "43%", left: "15%", width: pct(200) }}>
           <MongoDBBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble wordpress" style={{ bottom: "4%", left: "16%", width: "260px" }}>
+        <Bubble ref={addToRefs} className="bubble wordpress" style={{ bottom: "4%", left: "16%", width: pct(260) }}>
           <WordPressBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble github" style={{ top: "13%", left: "25%", width: "189px" }}>
+        <Bubble ref={addToRefs} className="bubble github" style={{ top: "13%", left: "25%", width: pct(189) }}>
           <GitHubBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble ts" style={{ bottom: "16%", left: "36%", width: "200px" }}>
+        <Bubble ref={addToRefs} className="bubble ts" style={{ bottom: "16%", left: "36%", width: pct(200) }}>
           <TypeScriptBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble prisma" style={{ top: "7%", right: "40%", width: "245px" }}>
+        <Bubble ref={addToRefs} className="bubble prisma" style={{ top: "7%", right: "40%", width: pct(245) }}>
           <PrismaBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble node" style={{ bottom: "1%", right: "29%", width: "260px" }}>
+        <Bubble ref={addToRefs} className="bubble node" style={{ bottom: "1%", right: "29%", width: pct(260) }}>
           <NodeJsBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble elementor" style={{ top: "0", right: "18%", width: "260px" }}>
+        <Bubble ref={addToRefs} className="bubble elementor" style={{ top: "0", right: "18%", width: pct(260) }}>
           <ElementorBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble postgres" style={{ bottom: "24%", right: "16%", width: "200px" }}>
+        <Bubble ref={addToRefs} className="bubble postgres" style={{ bottom: "24%", right: "16%", width: pct(200) }}>
           <PostgreSQLBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble docker" style={{ bottom: "2%", right: "10%", width: "158px" }}>
+        <Bubble ref={addToRefs} className="bubble docker" style={{ bottom: "2%", right: "10%", width: pct(158) }}>
           <DockerBubble />
         </Bubble>
 
-        <Bubble ref={addToRefs} className="bubble react" style={{ top: "18%", right: "4%", width: "241px" }}>
+        <Bubble ref={addToRefs} className="bubble react" style={{ top: "18%", right: "4%", width: pct(241) }}>
           <ReactJsBubble />
         </Bubble>
       </Container>

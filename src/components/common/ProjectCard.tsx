@@ -7,23 +7,23 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { FONT } from "@/styles/font";
-import { breakpoints } from "@/styles/breakpoints";
 import { Project } from "@/types/project";
+import { device } from "@/styles/device";
 
 gsap.registerPlugin(SplitText);
 
 /* ================= STYLED COMPONENTS ================= */
 const CardContainer = styled.div`
   position: relative;
-  flex: 1;
+  min-width: 0;
   aspect-ratio: 1;
   border-radius: 1rem;
   overflow: hidden;
   cursor: pointer;
 
-  @media (max-width: ${breakpoints.sm}) {
-    border-radius: 0.75rem;
-  }
+  @media ${device.lg} { aspect-ratio: 16 / 10; }
+  @media ${device.md} { aspect-ratio: 4 / 3; }
+  @media ${device.sm} { aspect-ratio: 4 / 5; border-radius: 0.75rem; }
 `;
 
 const CardLink = styled(Link)`
@@ -47,66 +47,56 @@ const CardImage = styled.div`
 
 const SVGStroke = styled.div<{ $color: string }>`
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 50%; left: 50%;
   transform: translate(-50%, -50%) scale(1.5);
-  width: 100%;
-  height: 100%;
+  width: 100%; height: 100%;
   pointer-events: none;
 
-  svg {
-    width: 100%;
-    height: 100%;
+  svg { width: 100%; height: 100%; path { stroke: ${(p) => p.$color}; will-change: stroke-dashoffset, stroke-width; } }
 
-    path {
-      stroke: ${(props) => props.$color};
-      will-change: stroke-dashoffset, stroke-width;
-    }
-  }
+  @media ${device.md} { transform: translate(-50%, -50%) scale(1.3); }
+  @media ${device.sm} { transform: translate(-50%, -50%) scale(1.2); }
 
-  @media (max-width: ${breakpoints.md}) {
-    transform: translate(-50%, -50%) scale(1.3);
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    transform: translate(-50%, -50%) scale(1.2);
-  }
+  /* no hover on touch, so no stroke reveal */
+  @media (hover: none) { display: none; }
 `;
 
 const ContentWrapper = styled.div`
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 0; left: 0; right: 0;
   padding: 24px;
   pointer-events: none;
 
-  @media (max-width: ${breakpoints.md}) {
-    padding: 1.5rem;
-  }
+  @media ${device.md} { padding: 20px; }
+  @media ${device.sm} { padding: 16px; }
 
-  @media (max-width: ${breakpoints.sm}) {
-    padding: 1.25rem;
+  /* touch: content always visible, readable over the photo */
+  @media (hover: none) {
+    padding-top: 72px;
+    background: linear-gradient(
+      to top,
+      rgba(217, 217, 217, 0.96) 0%,
+      rgba(217, 217, 217, 0.8) 55%,
+      rgba(217, 217, 217, 0) 100%
+    );
   }
 `;
 
 const Tags = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 24px;
 
-  @media (max-width: ${breakpoints.sm}) {
-    gap: 6px;
-    margin-bottom: 8px;
-  }
+  @media ${device.md} { gap: 10px; margin-bottom: 16px; }
+  @media ${device.sm} { gap: 6px; margin-bottom: 8px; }
 `;
 
 const Tag = styled.span`
-  background: rgba(255, 255, 255, 0.50);
+  background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(10px);
-  border: 1px solid #AFAFAF;
-  border-style: dashed;
-  color: #6A6A6A;
+  border: 1px dashed #afafaf;
+  color: #6a6a6a;
   font-family: ${FONT.oktaNeue};
   font-size: 16px;
   line-height: 24px;
@@ -114,94 +104,66 @@ const Tag = styled.span`
   padding: 6px 12px;
   border-radius: 100px;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(20px) scale(0.9);
 
-  @media (max-width: ${breakpoints.sm}) {
-    font-size: 11px;
-    padding: 5px 10px;
-  }
+  /* hidden only where the hover animation can reveal it */
+  @media (hover: hover) { opacity: 0; transform: translateY(20px) scale(0.9); }
+
+  @media ${device.md} { font-size: 14px; line-height: 20px; }
+  @media ${device.sm} { font-size: 11px; line-height: 16px; padding: 4px 10px; }
 `;
 
 const TitleWrapper = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-bottom: 8px;
 
-  @media (max-width: ${breakpoints.sm}) {
-    gap: 8px;
-    margin-bottom: 4px;
-  }
+  @media ${device.sm} { gap: 2px 8px; margin-bottom: 4px; }
 `;
 
 const CardTitle = styled.div`
   color: #1e1e1e;
+  min-width: 0;
 
   h3 {
     font-family: ${FONT.alphaLyrae};
-    font-size: clamp(2rem, 2.5vw, 3rem);
+    font-size: clamp(1.5rem, 2.5vw, 3rem);
     font-weight: 450;
-    line-height: 1.25;
+    line-height: 1.2;
     letter-spacing: -0.025rem;
     margin: 0;
   }
-
-  .word {
-    will-change: transform;
-  }
-
-  @media (max-width: ${breakpoints.md}) {
-    bottom: 1.5rem;
-    left: 1.5rem;
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    bottom: 1.25rem;
-    left: 1.25rem;
-  }
+  .word { will-change: transform; }
 `;
 
 const Category = styled.span`
   font-family: ${FONT.oktaNeue};
   font-size: 20px;
   line-height: 28px;
-  color: #FF5948;
-  font-weight: 400;
-  margin-bottom: 8px;
+  color: #ff5948;
   white-space: nowrap;
   overflow: hidden;
+  .char { display: inline-block; will-change: transform; }
 
-  .char {
-    display: inline-block;
-    will-change: transform;
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    font-size: 12px;
-    line-height: 18px;
-  }
+  @media ${device.md} { font-size: 16px; line-height: 24px; }
+  @media ${device.sm} { font-size: 12px; line-height: 18px; }
 `;
 
 const Description = styled.p`
   font-family: ${FONT.oktaNeue};
   font-size: 17px;
   line-height: 25px;
-  color: #6A6A6A;
+  color: #6a6a6a;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  .word { display: inline-block; will-change: transform, opacity; }
 
-  .word {
-    display: inline-block;
-    will-change: transform, opacity;
-  }
-
-  @media (max-width: ${breakpoints.sm}) {
-    font-size: 13px;
-  }
+  @media ${device.md} { font-size: 15px; line-height: 22px; }
+  @media ${device.sm} { font-size: 13px; line-height: 19px; }
 `;
 
 /* ================= SVG PATH COMPONENTS ================= */
@@ -254,6 +216,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
     useLayoutEffect(() => {
         if (!cardRef.current || !titleRef.current) return;
+        if (!window.matchMedia("(hover: hover)").matches) return;
 
         const cardPaths = cardRef.current.querySelectorAll<SVGPathElement>(".svg-stroke path");
         const tagItems = cardRef.current.querySelectorAll<HTMLElement>(".tag-item");
@@ -440,7 +403,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                     src={project.image}
                     alt={project.title}
                     fill
-                    sizes="(max-width: 1000px) 100vw, 50vw"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     style={{ objectFit: "cover" }}
                 />
             </CardImage>

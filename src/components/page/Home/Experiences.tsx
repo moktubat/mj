@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import Image from "next/image";
 import { FONT } from "@/styles/font";
-import { breakpoints } from "@/styles/breakpoints";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useIntroReveal } from "@/hooks/useIntroReveal";
+import { device } from "@/styles/device";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -17,9 +17,12 @@ if (typeof window !== "undefined") {
 /* ================= SECTION ================= */
 
 const CareerSection = styled.section`
-  background: #D9D9D9;
+  background: #d9d9d9;
   padding: 100px 10px;
   overflow: hidden;
+
+  @media ${device.md} { padding: 80px 10px; }
+  @media ${device.sm} { padding: 60px 10px; }
 `;
 
 const CareerContainer = styled.div`
@@ -32,12 +35,13 @@ const IntroSection = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 80px;
-
-  @media ${breakpoints.md} {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+  margin-bottom: 40px;
+  
+  @media ${device.md} { 
+    flex-direction: column-reverse; 
+    align-items: flex-start; 
+    gap: 8px; 
+    margin-bottom: 32px; 
   }
 `;
 
@@ -49,10 +53,9 @@ const SubTitle = styled.h2`
   line-height: 84px;
   text-transform: uppercase;
 
-  @media ${breakpoints.md} {
-    font-size: 48px;
-    line-height: 56px;
-  }
+  @media ${device.lg} { font-size: 60px; line-height: 70px; }
+  @media ${device.md} { font-size: 44px; line-height: 52px; }
+  @media ${device.sm} { font-size: 32px; line-height: 38px; }
 `;
 
 const Title = styled.p`
@@ -77,9 +80,11 @@ const ExperienceRow = styled.div`
   align-items: center;
   gap: 32px;
 
-  @media ${breakpoints.md} {
+  @media ${device.lg} { gap: 20px; }
+
+  @media ${device.md} {
     grid-template-columns: 1fr;
-    row-gap: 20px;
+    row-gap: 12px;
   }
 `;
 
@@ -92,6 +97,8 @@ const RoleInfo = styled.div`
   min-width: 0;
   will-change: transform;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media ${device.sm} { gap: 12px; }
 `;
 
 const NumberBox = styled.div`
@@ -107,6 +114,8 @@ const NumberBox = styled.div`
   font-weight: 500;
   will-change: background-color, color;
   transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media ${device.sm} { width: 44px; height: 44px; font-size: 18px; }
 `;
 
 const TextGroup = styled.div`
@@ -123,12 +132,11 @@ const RoleTitle = styled.h3`
   font-family: ${FONT.alphaLyrae};
   text-transform: uppercase;
   line-height: 1.2;
-  will-change: color;
   transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  @media ${breakpoints.md} {
-    font-size: 28px;
-  }
+  @media ${device.lg} { font-size: 30px; }
+  @media ${device.md} { font-size: 26px; }
+  @media ${device.sm} { font-size: 20px; }
 `;
 
 const CompanyName = styled.p`
@@ -138,6 +146,8 @@ const CompanyName = styled.p`
   line-height: 1.4;
   will-change: color;
   transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media ${device.sm} { font-size: 14px; }
 `;
 
 /* ================= LOGO ================= */
@@ -156,9 +166,7 @@ const LogoBox = styled.div`
   will-change: transform, opacity;
   transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  @media ${breakpoints.md} {
-    margin: 0 auto;
-  }
+  @media ${device.md} { display: none; }
 `;
 
 /* ================= TIMELINE META ================= */
@@ -171,7 +179,7 @@ const TimelineMeta = styled.div`
   will-change: transform;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  @media ${breakpoints.md} {
+  @media ${device.md} {
     justify-content: flex-start;
   }
 `;
@@ -183,6 +191,10 @@ const TimelineDivider = styled.div`
   flex-shrink: 0;
   will-change: background-color;
   transition: background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media ${device.md} {
+    display: none;
+  }
 `;
 
 const TimelinePeriod = styled.p`
@@ -190,12 +202,11 @@ const TimelinePeriod = styled.p`
   font-family: ${FONT.oktaNeue};
   font-size: 24px;
   white-space: nowrap;
-  will-change: color;
   transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  @media ${breakpoints.md} {
-    font-size: 18px;
-  }
+  @media ${device.lg} { font-size: 20px; }
+  @media ${device.md} { font-size: 16px; }
+  @media ${device.sm} { font-size: 14px; white-space: normal; }
 `;
 
 /* ================= CARD ================= */
@@ -209,13 +220,11 @@ const ExperienceCard = styled.div`
   background: transparent;
   will-change: background-color;
   transition: background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Remove transform to prevent rendering issues */
   transform: translateZ(0);
   backface-visibility: hidden;
 
-  @media ${breakpoints.md} {
-    padding: 24px;
-  }
+  @media ${device.md} { padding: 20px; }
+  @media ${device.sm} { padding: 16px; }
 
   &:hover {
     background: #ff5948;

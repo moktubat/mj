@@ -4,8 +4,9 @@ import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import HydrationWrapper from "@/components/HydratedWrapper";
 import StyledComponentsRegistry from "./registry";
-import Navbar from "@/components/layout/Navber";
+import Navbar from "@/components/layout/Navbar";
 import PageTransition from "@/components/provider/PageTransition";
+import OnekoCat from "@/components/common/OnekoCat/OnekoCat";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
 
@@ -18,18 +19,27 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Frontend Developer specializing in React, Next.js, TypeScript, Tailwind CSS, and the MERN stack. Building fast, modern, and responsive web applications.",
+    "Frontend Developer specializing in React, Next.js, and the MERN stack (MongoDB, Express.js, React, Node.js), with additional expertise in WordPress, Elementor, and WooCommerce. Building fast, modern, SEO-friendly, and high-performing websites.",
 
   keywords: [
     "Moktubat Jaman",
     "Frontend Developer",
-    "Next.js Developer",
     "React Developer",
-    "TypeScript Developer",
+    "React JS Developer",
+    "Next.js Developer",
+    "Node.js Developer",
+    "Express.js Developer",
+    "MongoDB Developer",
     "MERN Stack Developer",
+    "TypeScript Developer",
     "JavaScript Developer",
+    "WordPress Developer",
+    "Elementor Expert",
+    "WooCommerce Developer",
+    "Full Stack Developer",
     "Web Developer",
     "Dhaka Frontend Developer",
+    "Freelance Web Developer Bangladesh",
   ],
 
   authors: [{ name: "Moktubat Jaman" }],
@@ -37,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moktubat Jaman — Frontend Developer",
     description:
-      "Frontend Developer specializing in React, Next.js, TypeScript, Tailwind CSS, and the MERN stack.",
+      "Frontend Developer specializing in React, Next.js, and the MERN stack, with additional expertise in WordPress, Elementor, and WooCommerce.",
     url: siteUrl,
     siteName: "Moktubat Jaman",
     locale: "en_US",
@@ -48,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Moktubat Jaman — Frontend Developer",
     description:
-      "Frontend Developer specializing in React, Next.js, TypeScript, Tailwind CSS, and the MERN stack.",
+      "Frontend Developer specializing in React, Next.js, and the MERN stack, with additional expertise in WordPress, Elementor, and WooCommerce.",
   },
 
   robots: {
@@ -69,6 +79,25 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: "Moktubat Jaman",
+              jobTitle: "Frontend Developer",
+              url: siteUrl,
+              knowsAbout: [
+                "React", "Next.js", "TypeScript", "Node.js", "Express.js",
+                "MongoDB", "WordPress", "Elementor", "WooCommerce"
+              ],
+              address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+            }),
+          }}
+        />
+      </head>
       <body>
         <StyledComponentsRegistry>
           <LenisProvider>
@@ -81,6 +110,7 @@ export default function RootLayout({
             </HydrationWrapper>
           </LenisProvider>
         </StyledComponentsRegistry>
+        <OnekoCat />
       </body>
     </html>
   );

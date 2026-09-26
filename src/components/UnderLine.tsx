@@ -10,15 +10,15 @@ interface UnderLineProps {
 }
 
 const Line = styled.div<{ $marginTop: string; $marginBottom: string }>`
-  width: 1320px;       /* fixed width */
-  margin: ${(props) => props.$marginTop} auto ${(props) => props.$marginBottom};
+  width: min(1320px, calc(100% - 20px));
+  margin: ${(p) => p.$marginTop} auto ${(p) => p.$marginBottom};
   height: 0.25vw;
+  min-height: 1px;
   position: relative;
-  background-color: #D9D9D9;
+  background-color: #d9d9d9;
 
   @media (max-width: 640px) {
-    width: 100%;        /* responsive for small screens */
-    height: 0.01vw;
+    height: 1px;
   }
 `;
 
@@ -120,7 +120,7 @@ const UnderLine: React.FC<UnderLineProps> = ({
                 onMouseMove={manageMouseMove}
                 onMouseLeave={manageMouseLeave}
             />
-            <Svg>
+            <Svg viewBox="0 0 1320 100" preserveAspectRatio="none">
                 <Path ref={pathRef} color={color} />
             </Svg>
         </Line>
