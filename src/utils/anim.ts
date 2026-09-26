@@ -1,9 +1,9 @@
-import { type AnimationProps } from "framer-motion";
+import { type MotionProps } from "framer-motion";
 
 export const easeOutExpo = [0.16, 1, 0.3, 1];
 export const easeInExpo = [0.5, 0, 0.75, 0];
 
-export const outerDivTransition: AnimationProps["variants"] = {
+export const outerDivTransition: MotionProps["variants"] = {
   initial: {
     zIndex: 2,
     clipPath: "polygon(0 86%, 100% 100%, 100% 100%, 0% 100%)",
@@ -23,7 +23,7 @@ export const outerDivTransition: AnimationProps["variants"] = {
   },
 };
 
-export const innerDivTransition: AnimationProps["variants"] = {
+export const innerDivTransition: MotionProps["variants"] = {
   initial: {
     y: "25%",
     rotate: 7,
@@ -36,7 +36,7 @@ export const innerDivTransition: AnimationProps["variants"] = {
   },
 };
 
-export const overlayTransition: AnimationProps["variants"] = {
+export const overlayTransition: MotionProps["variants"] = {
   animate: {
     visibility: "hidden",
     opacity: 0,
@@ -47,7 +47,7 @@ export const overlayTransition: AnimationProps["variants"] = {
   },
 };
 
-export const countTransition: AnimationProps["variants"] = {
+export const countTransition: MotionProps["variants"] = {
   initial: (dir: number) => {
     if (dir === 1) {
       return {
@@ -75,7 +75,7 @@ export const countTransition: AnimationProps["variants"] = {
   },
 };
 
-export const allProjectsTransition: AnimationProps["variants"] = {
+export const allProjectsTransition: MotionProps["variants"] = {
   initial: {
     zIndex: 2,
     clipPath: "polygon(0 86%, 100% 100%, 100% 100%, 0% 100%)",
@@ -95,7 +95,7 @@ export const allProjectsTransition: AnimationProps["variants"] = {
   },
 };
 
-export const anim = (variants: AnimationProps["variants"]) => {
+export const anim = (variants: MotionProps["variants"]) => {
   return {
     initial: "initial",
     animate: "enter",
