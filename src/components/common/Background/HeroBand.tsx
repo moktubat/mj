@@ -203,7 +203,7 @@ const BgBand = memo(function BgBand({
 
         let ro: ResizeObserver | undefined;
 
-        if ('ResizeObserver' in window) {
+        if (typeof ResizeObserver !== 'undefined') {
             ro = new ResizeObserver(handleResize);
             ro.observe(container);
         } else {
