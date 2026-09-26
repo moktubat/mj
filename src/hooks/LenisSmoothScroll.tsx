@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, type LenisRef } from "lenis/react";
 import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const LenisSmoothScroll: React.FC = () => {
-    const lenisRef = useRef<InstanceType<typeof ReactLenis> | null>(null);
+    const lenisRef = useRef<LenisRef | null>(null);
 
     useEffect(() => {
         const update = (time: number) => {
@@ -32,7 +32,6 @@ const LenisSmoothScroll: React.FC = () => {
                 autoRaf: false,
                 duration: 1.2,
                 touchMultiplier: 2,
-                smoothTouch: true,
             }}
         />
     );
