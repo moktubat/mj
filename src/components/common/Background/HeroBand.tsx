@@ -115,13 +115,20 @@ const BgBand = memo(function BgBand({
     const containerRef = useRef<HTMLDivElement>(null);
     const materialRef = useRef<THREE.ShaderMaterial | null>(null);
     const rafRef = useRef<number | null>(null);
-    const [supported] = useState(hasWebGL);
+
+    const [supported] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return hasWebGL();
+    });
+
     const pointerTarget = useRef(new THREE.Vector2(0, 0));
     const pointerCurrent = useRef(new THREE.Vector2(0, 0));
     const rectRef = useRef({ left: 0, top: 0, width: 1, height: 1 });
 
     useEffect(() => {
+        if (typeof window === 'undefined') return;
         if (!supported) return;
+
         const container = containerRef.current;
         if (!container) return;
 
@@ -185,9 +192,17 @@ const BgBand = memo(function BgBand({
             rectRef.current = container.getBoundingClientRect();
         };
 
+        const handlePointer = (e: MouseEvent) => {
+            const r = container.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+            const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+            pointerTarget.current.set(x, y);
+        };
+
         handleResize();
 
         let ro: ResizeObserver | undefined;
+
         if ('ResizeObserver' in window) {
             ro = new ResizeObserver(handleResize);
             ro.observe(container);
@@ -195,12 +210,6 @@ const BgBand = memo(function BgBand({
             window.addEventListener('resize', handleResize);
         }
 
-        const handlePointer = (e: MouseEvent) => {
-            const r = container.getBoundingClientRect();
-            const x = ((e.clientX - r.left) / r.width) * 2 - 1;
-            const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
-            pointerTarget.current.set(x, y);
-        };
         window.addEventListener('mousemove', handlePointer, { passive: true });
 
         const loop = () => {
@@ -218,9 +227,15 @@ const BgBand = memo(function BgBand({
 
         return () => {
             if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-            if (ro) ro.disconnect();
-            else window.removeEventListener('resize', handleResize);
+
+            if (ro) {
+                ro.disconnect();
+            } else {
+                window.removeEventListener('resize', handleResize);
+            }
+
             window.removeEventListener('mousemove', handlePointer);
+
             geometry.dispose();
             material.dispose();
             renderer.dispose();
