@@ -1,29 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
 import gsap from 'gsap';
 import SectionBackground from '@/components/common/Background/SectionBackground';
 import { FONT } from '@/styles/font';
 import { device } from '@/styles/device';
-
-/* ─── ANIMATIONS ──── */
-
-const drawBody = (length: number) => keyframes`
-  0%   { stroke-dashoffset: ${length}; }
-  40%  { stroke-dashoffset: 0; }
-  60%  { stroke-dashoffset: 0; }
-  80%  { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: ${length}; }
-`;
-
-const drawHead = (length: number) => keyframes`
-  0%   { stroke-dashoffset: ${length}; }
-  40%  { stroke-dashoffset: ${length}; }
-  60%  { stroke-dashoffset: 0; }
-  80%  { stroke-dashoffset: ${length}; }
-  100% { stroke-dashoffset: ${length}; }
-`;
 
 /* ─── STYLED COMPONENTS ──── */
 
@@ -47,7 +29,7 @@ const HeroContainer = styled.div`
   justify-content: center;
   align-items: flex-start;
 
-  @media ${device.md} { min-height: 80dvh;, padding: 0; }
+  @media ${device.md} { min-height: 80dvh; padding: 0; }
 `;
 
 const Title = styled.h1`
@@ -247,83 +229,6 @@ const CounterLabel = styled.div`
   @media ${device.sm} { font-size: 18px; }
 `;
 
-/* ─── SVG ARROW ──────────────────────────────────────────────── */
-
-const SvgWrapper = styled.div.withConfig({
-  shouldForwardProp: (prop) => !['bodyLength', 'headLength'].includes(prop),
-}) <{ bodyLength: number; headLength: number }>`
-  position: absolute;
-  bottom: 60px;
-  right: 130px;
-
-  svg {
-    width: clamp(72px, 10vw, 134px);
-    height: auto;
-  }
-
-  .arrow-body {
-    stroke: #FDF5FD;
-    stroke-width: 2;
-    fill: none;
-    stroke-dasharray: ${(p) => p.bodyLength};
-    stroke-dashoffset: ${(p) => p.bodyLength};
-    animation: ${(p) => drawBody(p.bodyLength)} 5s ease-in-out infinite;
-  }
-
-  .arrow-head {
-    stroke: #FDF5FD;
-    stroke-width: 2;
-    fill: none;
-    stroke-dasharray: ${(p) => p.headLength};
-    stroke-dashoffset: ${(p) => p.headLength};
-    animation: ${(p) => drawHead(p.headLength)} 5s ease-in-out infinite;
-  }
-
-  @media (min-width: 1320px) {
-    right: calc(110px + (100vw - 1320px) / 2);
-  }
-
-  @media ${device.md} {
-    bottom: 150px;
-    right: 230px;
-    
-    svg {
-      width: 110px;
-    }
-  }
-
-  @media ${device.sm} {
-    bottom: 175px;
-    left: 80px;
-    
-    svg {
-      width: 90px;
-    }
-  }
-`;
-
-const SvgArrow = () => {
-  const bodyRef = useRef<SVGPathElement>(null);
-  const headRef = useRef<SVGPathElement>(null);
-  const [bodyLength, setBodyLength] = useState(0);
-  const [headLength, setHeadLength] = useState(0);
-
-  useEffect(() => {
-    if (!bodyRef.current || !headRef.current) return;
-    setBodyLength(bodyRef.current.getTotalLength());
-    setHeadLength(headRef.current.getTotalLength());
-  }, []);
-
-  return (
-    <SvgWrapper bodyLength={bodyLength} headLength={headLength}>
-      <svg xmlns="http://www.w3.org/2000/svg" width="134" height="130" viewBox="0 0 134 130" fill="none">
-        <path ref={bodyRef} className="arrow-body" d="M102.555 1C102.555 1 145.93 41.6549 129.134 58.6398C119.019 68.8688 105.332 75.6186 93.8279 66.9876C86.8955 61.7863 82.7233 55.1583 87.4807 47.9068C92.0763 40.902 100.275 40.1955 108.109 43.1366C127.621 50.462 126.806 82.473 112.87 97.9938C98.0372 114.512 60.5046 113.199 53.7612 92.0311C51.4998 84.9325 50.2913 75.8004 56.5381 71.7578C62.9401 67.6146 70.9908 73.4838 73.9929 80.5031C77.5632 88.8509 71.7613 108.294 59.7117 118.665C42.2858 133.662 1 115.087 1 115.087" />
-        <path ref={headRef} className="arrow-head" d="M1 115.087L11.3142 129M1 115.087L15.2812 109.522" />
-      </svg>
-    </SvgWrapper>
-  );
-};
-
 /* ─── DOWNLOAD ICON ──────────────────────────────────────────── */
 
 const DownloadIconSVG = () => (
@@ -392,7 +297,6 @@ const Hero = () => {
 
   return (
     <HeroSection>
-
       <SectionBackground id="hero-bottom-fade" pin="bottom" fadeColor="#1e1e1e" />
 
       <HeroContainer>
@@ -434,8 +338,6 @@ const Hero = () => {
           </DeveloperLine>
         </MainHeading>
 
-
-
         <BottomSection>
           <Description>
             A Freelance Front-End Developer based in Dhaka, Bangladesh, specializing in
@@ -448,18 +350,16 @@ const Hero = () => {
             <ButtonIcon>
               <DownloadIconSVG />
             </ButtonIcon>
-
           </DownloadButton>
 
           <VerticalDivider />
 
           <ExperienceBox>
-            <CounterNumber>{count.toString().padStart(2, '0')}+ <SvgArrow /></CounterNumber>
+            <CounterNumber>{count.toString().padStart(2, '0')}+</CounterNumber>
             <CounterLabel>Years of experience</CounterLabel>
           </ExperienceBox>
         </BottomSection>
       </HeroContainer>
-
     </HeroSection>
   );
 };

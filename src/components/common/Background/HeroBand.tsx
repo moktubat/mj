@@ -160,31 +160,15 @@ const BgBand = memo(function BgBand({
             transparent: true,
         });
         materialRef.current = material;
-
         scene.add(new THREE.Mesh(geometry, material));
 
-        let renderer: THREE.WebGLRenderer;
-        try {
-            renderer = new THREE.WebGLRenderer({
-                antialias: false,
-                powerPreference: 'high-performance',
-                alpha: true,
-            });
-        } catch {
-            return;
-        }
-
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setClearColor(0x000000, 0);
-        renderer.domElement.style.width = '100%';
-        renderer.domElement.style.height = '100%';
-        renderer.domElement.style.display = 'block';
-        container.appendChild(renderer.domElement);
-
-        const clock = new THREE.Clock();
+        let renderer: THREE.WebGLRenderer | null = null;
+        let clock: THREE.Clock | null = null;
+        let ro: ResizeObserver | undefined;
+        let isInitialized = false;
 
         const handleResize = () => {
+            if (!renderer) return;
             const w = container.clientWidth || 1;
             const h = container.clientHeight || 1;
             renderer.setSize(w, h, false);
@@ -199,33 +183,67 @@ const BgBand = memo(function BgBand({
             pointerTarget.current.set(x, y);
         };
 
-        handleResize();
+        const initRenderer = () => {
+            if (isInitialized) return;
+            isInitialized = true;
+            try {
+                renderer = new THREE.WebGLRenderer({
+                    antialias: false,
+                    powerPreference: 'high-performance',
+                    alpha: true,
+                });
+            } catch {
+                return;
+            }
 
-        let ro: ResizeObserver | undefined;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.setPixelRatio(0.5); // 4x cheaper, invisible difference for soft glow
+            renderer.setClearColor(0x000000, 0);
+            renderer.domElement.style.width = '100%';
+            renderer.domElement.style.height = '100%';
+            renderer.domElement.style.display = 'block';
+            container.appendChild(renderer.domElement);
 
-        if (typeof ResizeObserver !== 'undefined') {
-            ro = new ResizeObserver(handleResize);
-            ro.observe(container);
-        } else {
-            window.addEventListener('resize', handleResize);
-        }
+            clock = new THREE.Clock();
+            handleResize();
 
-        window.addEventListener('mousemove', handlePointer, { passive: true });
+            if (typeof ResizeObserver !== 'undefined') {
+                ro = new ResizeObserver(handleResize);
+                ro.observe(container);
+            } else {
+                window.addEventListener('resize', handleResize);
+            }
 
-        const loop = () => {
-            const dt = clock.getDelta();
-            material.uniforms.uTime.value = clock.elapsedTime;
+            window.addEventListener('mousemove', handlePointer, { passive: true });
 
-            const amt = Math.min(1, dt * 4);
-            pointerCurrent.current.lerp(pointerTarget.current, amt);
-            material.uniforms.uPointer.value.copy(pointerCurrent.current);
+            const loop = () => {
+                if (!renderer || !clock) return;
+                const dt = clock.getDelta();
+                material.uniforms.uTime.value = clock.elapsedTime;
 
-            renderer.render(scene, camera);
+                const amt = Math.min(1, dt * 4);
+                pointerCurrent.current.lerp(pointerTarget.current, amt);
+                material.uniforms.uPointer.value.copy(pointerCurrent.current);
+
+                renderer.render(scene, camera);
+                rafRef.current = requestAnimationFrame(loop);
+            };
             rafRef.current = requestAnimationFrame(loop);
         };
-        rafRef.current = requestAnimationFrame(loop);
+
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    initRenderer();
+                    io.disconnect();
+                }
+            },
+            { rootMargin: '200px' }
+        );
+        io.observe(container);
 
         return () => {
+            io.disconnect();
             if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
 
             if (ro) {
@@ -233,15 +251,16 @@ const BgBand = memo(function BgBand({
             } else {
                 window.removeEventListener('resize', handleResize);
             }
-
             window.removeEventListener('mousemove', handlePointer);
 
-            geometry.dispose();
-            material.dispose();
-            renderer.dispose();
-            renderer.forceContextLoss();
-            if (renderer.domElement?.parentElement === container) {
-                container.removeChild(renderer.domElement);
+            if (renderer) {
+                geometry.dispose();
+                material.dispose();
+                renderer.dispose();
+                renderer.forceContextLoss();
+                if (renderer.domElement?.parentElement === container) {
+                    container.removeChild(renderer.domElement);
+                }
             }
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps

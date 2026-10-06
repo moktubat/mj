@@ -13,12 +13,7 @@ import UnderLine from "@/components/UnderLine";
 const PageWrapper = styled.div`
   background-color: #d9d9d9;
   position: relative;
-  z-index: 10;
-  
-  /* Premium shadow effect as content overlaps footer */
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  
-  /* Smooth transition when scrolling */
+  z-index: 10;  
   transition: transform 0.3s ease-out;
 `;
 

@@ -15,6 +15,7 @@ const TransitionSVG = styled.div`
   height: 100%;
   pointer-events: none;
   z-index: 100;
+  visibility: hidden; /* Hidden by default */
 
   svg {
     width: 100%;
@@ -33,6 +34,7 @@ interface PageTransitionProps {
 }
 
 export default function PageTransition({ children }: PageTransitionProps) {
+    const wrapperRef = useRef<HTMLDivElement>(null);
     const svgRef = useRef<SVGSVGElement>(null);
     const pathsRef = useRef<SVGPathElement[]>([]);
 
@@ -54,6 +56,10 @@ export default function PageTransition({ children }: PageTransitionProps) {
             leave={(next) => {
                 const tween = gsap.timeline({ onComplete: next });
 
+                if (wrapperRef.current) {
+                    gsap.set(wrapperRef.current, { visibility: "visible" });
+                }
+
                 pathsRef.current.forEach((path) => {
                     tween.to(
                         path,
@@ -70,7 +76,14 @@ export default function PageTransition({ children }: PageTransitionProps) {
                 return () => tween.kill();
             }}
             enter={(next) => {
-                const tween = gsap.timeline({ onComplete: next });
+                const tween = gsap.timeline({
+                    onComplete: () => {
+                        next();
+                        if (wrapperRef.current) {
+                            gsap.set(wrapperRef.current, { visibility: "hidden" });
+                        }
+                    }
+                });
 
                 pathsRef.current.forEach((path) => {
                     const length = path.getTotalLength();
@@ -92,7 +105,7 @@ export default function PageTransition({ children }: PageTransitionProps) {
                 return () => tween.kill();
             }}
         >
-            <TransitionSVG>
+            <TransitionSVG ref={wrapperRef}>
                 <svg
                     ref={svgRef}
                     viewBox="0 0 2453 2535"

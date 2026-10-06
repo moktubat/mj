@@ -148,9 +148,9 @@ const DotField = memo(({
 
         function onMouseMove(e: MouseEvent) {
             if (!canvas) return;
-            const rect = canvas.getBoundingClientRect();
-            mouseRef.current.x = e.clientX - rect.left;
-            mouseRef.current.y = e.clientY - rect.top;
+            const s = sizeRef.current;
+            mouseRef.current.x = e.pageX - s.offsetX;
+            mouseRef.current.y = e.pageY - s.offsetY;
         }
 
         function updateMouseSpeed() {
@@ -165,8 +165,8 @@ const DotField = memo(({
         }
 
         const speedInterval = setInterval(updateMouseSpeed, 20);
-
         let frameCount = 0;
+        let settle = 0; // Persist across frames for idle settling
 
         function tick() {
             frameCount++;
@@ -181,6 +181,14 @@ const DotField = memo(({
             engagement.current += (targetEngagement - engagement.current) * 0.06;
             if (engagement.current < 0.001) engagement.current = 0;
             const eng = engagement.current;
+
+            // Skip redraw if completely idle
+            if (eng > 0.01) settle = 90;
+            else if (settle > 0) settle--;
+            else if (!p.sparkle && !(p.waveAmplitude ?? 0)) {
+                rafRef.current = requestAnimationFrame(tick);
+                return; // Nothing moving, skip expensive canvas draw
+            }
 
             glowOpacity.current += (eng - glowOpacity.current) * 0.08;
 
@@ -262,7 +270,6 @@ const DotField = memo(({
             }
 
             ctx.fill();
-
             rafRef.current = requestAnimationFrame(tick);
         }
 
@@ -314,5 +321,4 @@ const DotField = memo(({
 });
 
 DotField.displayName = 'DotField';
-
 export default DotField;

@@ -43,7 +43,7 @@ const SectionBackground: React.FC<SectionBackgroundProps> = ({
         <>
             <DotField
                 dotRadius={1.5}
-                dotSpacing={14}
+                dotSpacing={22} /* Increased from 14 to cut dot count by ~2.5x */
                 cursorRadius={500}
                 cursorForce={0.1}
                 bulgeOnly

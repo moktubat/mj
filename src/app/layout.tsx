@@ -7,6 +7,7 @@ import StyledComponentsRegistry from "./registry";
 import Navbar from "@/components/layout/Navbar";
 import PageTransition from "@/components/provider/PageTransition";
 import OnekoCat from "@/components/common/OnekoCat/OnekoCat";
+import CustomCursor from "@/components/CustomCursor";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moktubat.vercel.com";
 
@@ -110,6 +111,7 @@ export default function RootLayout({
             </HydrationWrapper>
           </LenisProvider>
         </StyledComponentsRegistry>
+        <CustomCursor />
         <OnekoCat />
       </body>
     </html>

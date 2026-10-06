@@ -88,7 +88,7 @@ const Bubble = styled.figure`
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+    /* Removed filter: drop-shadow to prevent expensive main-thread painting */
     transition: fill 0.4s ease;
   }
 
@@ -101,118 +101,58 @@ const Bubble = styled.figure`
   @media ${device.sm} { width: calc(33.33% - 12px) !important; }
 
   /* JavaScript - Yellow */
-  &.js:hover svg > path:first-child {
-    fill: #EFD81D;
-  }
-  &.js:hover svg > path:nth-child(2) {
-    fill: #000000;
-  }
+  &.js:hover svg > path:first-child { fill: #EFD81D; }
+  &.js:hover svg > path:nth-child(2) { fill: #000000; }
 
   /* Next.js - Black */
-  &.next:hover svg > path:first-child {
-    fill: #000000;
-  }
-  &.next:hover svg defs linearGradient stop {
-    stop-color: #FFFFFF;
-  }
+  &.next:hover svg > path:first-child { fill: #000000; }
+  &.next:hover svg defs linearGradient stop { stop-color: #FFFFFF; }
 
   /* React - Cyan */
-  &.react:hover svg > path:first-child {
-    fill: #212121;
-  }
-  &.react:hover svg > path:last-child {
-    fill: #61DAFB;
-  }
+  &.react:hover svg > path:first-child { fill: #212121; }
+  &.react:hover svg > path:last-child { fill: #61DAFB; }
 
   /* Node.js - Green */
-  &.node:hover svg > path:first-child {
-    fill: #333333;
-  }
-  &.node:hover svg > path:nth-child(2) {
-    fill: #68A558;
-  }
+  &.node:hover svg > path:first-child { fill: #333333; }
+  &.node:hover svg > path:nth-child(2) { fill: #68A558; }
 
   /* MongoDB - Green */
-  &.mongo:hover svg > path:first-child {
-    fill: #001D2A;
-  }
-  &.mongo:hover svg > path:nth-child(3) {
-    fill: #00ED64;
-  }
-  &.mongo:hover svg > path:nth-child(4) {
-    fill: #00ED64;
-  }
+  &.mongo:hover svg > path:first-child { fill: #001D2A; }
+  &.mongo:hover svg > path:nth-child(3) { fill: #00ED64; }
+  &.mongo:hover svg > path:nth-child(4) { fill: #00ED64; }
 
   /* TypeScript - Blue */
-  &.ts:hover svg > path:first-child {
-    fill: #2D79C7;
-  }
-  &.ts:hover svg > path:last-child {
-    fill: #FFFFFF;
-  }
+  &.ts:hover svg > path:first-child { fill: #2D79C7; }
+  &.ts:hover svg > path:last-child { fill: #FFFFFF; }
 
   /* Prisma - Dark */
-  &.prisma:hover svg > path:first-child {
-    fill: #090A15;
-  }
-  &.prisma:hover svg g > path {
-    fill: #FFFFFF;
-  }
+  &.prisma:hover svg > path:first-child { fill: #090A15; }
+  &.prisma:hover svg g > path { fill: #FFFFFF; }
 
   /* WordPress - Blue */
-  &.wordpress:hover svg > path:first-child {
-    fill: #207196;
-  }
-  &.wordpress:hover svg > path:nth-child(2) {
-    fill: #FFFFFF;
-  }
+  &.wordpress:hover svg > path:first-child { fill: #207196; }
+  &.wordpress:hover svg > path:nth-child(2) { fill: #FFFFFF; }
 
   /* GitHub - Black */
-  &.github:hover svg > path:nth-child(2) {
-    fill: #000000;
-  }
-  &.github:hover svg g > path {
-    fill: #FFFFFF;
-  }
+  &.github:hover svg > path:nth-child(2) { fill: #000000; }
+  &.github:hover svg g > path { fill: #FFFFFF; }
 
   /* Docker - Blue */
-  &.docker:hover svg > path:first-child {
-    fill: #1C60E6;
-  }
-  &.docker:hover svg g > path {
-    fill: #FFFFFF;
-  }
+  &.docker:hover svg > path:first-child { fill: #1C60E6; }
+  &.docker:hover svg g > path { fill: #FFFFFF; }
 
   /* PostgreSQL - Blue */
-  &.postgres:hover svg > path:first-child {
-    fill: #000;
-  }
-  &.postgres:hover svg > path:nth-child(3) {
-    fill: #336791;
-  }
-  &.postgres:hover svg > path:nth-child(4) {
-    fill: #336791;
-  }
-  &.postgres:hover svg > path:nth-child(5) {
-    fill: #336791;
-  }
-  &.postgres:hover svg > path:nth-child(6) {
-    fill: #336791;
-  }
-  &.postgres:hover svg > path:nth-child(7) {
-    fill: #336791;
-  }
-  &.postgres:hover svg > path:nth-child(8) {
-    fill: #336791;
-  }
+  &.postgres:hover svg > path:first-child { fill: #000; }
+  &.postgres:hover svg > path:nth-child(3) { fill: #336791; }
+  &.postgres:hover svg > path:nth-child(4) { fill: #336791; }
+  &.postgres:hover svg > path:nth-child(5) { fill: #336791; }
+  &.postgres:hover svg > path:nth-child(6) { fill: #336791; }
+  &.postgres:hover svg > path:nth-child(7) { fill: #336791; }
+  &.postgres:hover svg > path:nth-child(8) { fill: #336791; }
 
   /* Elementor - Pink */
-  &.elementor:hover svg > path:first-child {
-    fill: #FF7CE6;
-  }
-  &.elementor:hover svg > path:nth-child(2) {
-    fill: #FFFFFF;
-  }
+  &.elementor:hover svg > path:first-child { fill: #FF7CE6; }
+  &.elementor:hover svg > path:nth-child(2) { fill: #FFFFFF; }
 `;
 
 /* ---------------- COMPONENT ---------------- */
@@ -220,7 +160,6 @@ const Skills: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bubblesRef = useRef<HTMLElement[]>([]);
 
-  // Helper to store refs
   const addToRefs = (el: HTMLElement | null) => {
     if (el && !bubblesRef.current.includes(el)) bubblesRef.current.push(el);
   };
@@ -230,9 +169,6 @@ const Skills: React.FC = () => {
       const bubbles = bubblesRef.current;
       const title = document.querySelector(".skills-section h2") as HTMLElement;
 
-      /* =============================
-         1. ENTER ANIMATION
-      ============================== */
       const enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: ".skills-section",
@@ -254,9 +190,6 @@ const Skills: React.FC = () => {
         );
       });
 
-      /* =============================
-         2. FLOATING ANIMATION
-      ============================== */
       bubbles.forEach((bubble) => {
         const floatX = gsap.utils.random(-3, 3);
         const floatY = gsap.utils.random(-3, 3);
@@ -287,11 +220,8 @@ const Skills: React.FC = () => {
         });
       });
 
-      /* =============================
-         3. MAGNETIC CURSOR
-      ============================== */
-      const strength = 0.45; // stronger magnetic pull
-      const maxDistance = 200; // max distance for effect
+      const strength = 0.45;
+      const maxDistance = 200;
 
       const onMouseMove = (e: MouseEvent) => {
         bubbles.forEach((bubble) => {
@@ -332,51 +262,39 @@ const Skills: React.FC = () => {
           <span>SKILLS &</span> <span>Expertise</span>
         </Title>
 
-        {/* ---------------- BUBBLES ---------------- */}
         <Bubble ref={addToRefs} className="bubble next" style={{ top: "49%", left: "0%", width: pct(215) }}>
           <NextJsBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble js" style={{ top: "1%", left: "3%", width: pct(270) }}>
           <JavaScriptBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble mongo" style={{ bottom: "43%", left: "15%", width: pct(200) }}>
           <MongoDBBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble wordpress" style={{ bottom: "4%", left: "16%", width: pct(260) }}>
           <WordPressBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble github" style={{ top: "13%", left: "25%", width: pct(189) }}>
           <GitHubBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble ts" style={{ bottom: "16%", left: "36%", width: pct(200) }}>
           <TypeScriptBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble prisma" style={{ top: "7%", right: "40%", width: pct(245) }}>
           <PrismaBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble node" style={{ bottom: "1%", right: "29%", width: pct(260) }}>
           <NodeJsBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble elementor" style={{ top: "0", right: "18%", width: pct(260) }}>
           <ElementorBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble postgres" style={{ bottom: "24%", right: "16%", width: pct(200) }}>
           <PostgreSQLBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble docker" style={{ bottom: "2%", right: "10%", width: pct(158) }}>
           <DockerBubble />
         </Bubble>
-
         <Bubble ref={addToRefs} className="bubble react" style={{ top: "18%", right: "4%", width: pct(241) }}>
           <ReactJsBubble />
         </Bubble>
