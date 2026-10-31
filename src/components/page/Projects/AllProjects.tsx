@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { breakpoints } from "@/styles/breakpoints";
 import ProjectCard from "@/components/common/ProjectCard";
-import projectsData from "@/components/common/projects.data";
+import { projectsData } from "@/components/common/projects.data";
 import { device } from "@/styles/device";
 
 gsap.registerPlugin(ScrollTrigger);

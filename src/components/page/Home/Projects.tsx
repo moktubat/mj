@@ -8,7 +8,7 @@ import { SplitText } from "gsap/SplitText";
 import { FONT } from "@/styles/font";
 import { breakpoints } from "@/styles/breakpoints";
 import ProjectCard from "@/components/common/ProjectCard";
-import projectsData from "@/components/common/projects.data";
+import { projectsData } from "@/components/common/projects.data";
 import { Project } from "@/types/project";
 import Link from "next/link";
 import { useIntroReveal } from "@/hooks/useIntroReveal";
