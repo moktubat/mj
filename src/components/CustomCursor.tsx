@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
-const CursorWrapper = styled.div<{ $cursorType: string; $isVisible: boolean }>`
+/*
+ * Cursor state lives in data-attributes that are written straight to the DOM,
+ * so moving the mouse never re-renders React or regenerates styled-components classes.
+ */
+const CursorWrapper = styled.div`
   position: fixed;
   top: 0;
   left: 0;
@@ -12,8 +16,10 @@ const CursorWrapper = styled.div<{ $cursorType: string; $isVisible: boolean }>`
   pointer-events: none;
   z-index: 9999;
   will-change: transform;
-  opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
+  opacity: 1;
   transition: opacity 0.2s ease;
+
+  &[data-visible='false'] { opacity: 0; }
 
   svg {
     width: 100%;
@@ -22,114 +28,109 @@ const CursorWrapper = styled.div<{ $cursorType: string; $isVisible: boolean }>`
     top: 0;
     left: 0;
     transform-origin: center;
+    opacity: 0;
+    transform: scale(0.8);
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
 
-  .default-cursor {
-    opacity: ${({ $cursorType }) => ($cursorType === 'default' ? 1 : 0)};
-    transform: ${({ $cursorType }) =>
-        $cursorType === 'default' ? 'scale(1)' : 'scale(0.8)'};
-  }
+  &[data-type='default'] .default-cursor { opacity: 1; transform: scale(1); }
+  &[data-type='pointer'] .pointer-cursor { opacity: 1; transform: scale(1.2); }
+  &[data-type='text'] .text-cursor { opacity: 1; transform: scale(1.1); }
 
-  .pointer-cursor {
-    opacity: ${({ $cursorType }) => ($cursorType === 'pointer' ? 1 : 0)};
-    transform: ${({ $cursorType }) =>
-        $cursorType === 'pointer' ? 'scale(1.2)' : 'scale(0.8)'};
-  }
-
-  .text-cursor {
-    opacity: ${({ $cursorType }) => ($cursorType === 'text' ? 1 : 0)};
-    transform: ${({ $cursorType }) =>
-        $cursorType === 'text' ? 'scale(1.1)' : 'scale(0.8)'};
-  }
-
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (hover: none) {
     display: none;
   }
 `;
 
+/** Fraction of the remaining distance covered per 60fps frame (was 0.4 — higher = snappier). */
+const FOLLOW = 0.65;
+
 const CustomCursor = () => {
     const cursorRef = useRef<HTMLDivElement>(null);
-    const [cursorType, setCursorType] = useState('default');
-    const [isVisible, setIsVisible] = useState(true);
 
     useEffect(() => {
+        const el = cursorRef.current;
+        // Touch-only devices: keep the native behaviour, run nothing.
+        if (!el || window.matchMedia('(hover: none)').matches) return;
+
         // Hide default system cursor
         document.body.style.cursor = 'none';
         const style = document.createElement('style');
         style.innerHTML = `* { cursor: none !important; }`;
         document.head.appendChild(style);
 
-        let mouseX = 0;
-        let mouseY = 0;
-        let currentX = 0;
-        let currentY = 0;
-        const speed = 0.4;
+        let mouseX = -100;
+        let mouseY = -100;
+        let currentX = -100;
+        let currentY = -100;
+        let type = 'default';
+        let rafId = 0;
+        let lastTime = 0;
 
-        // Update mouse position & cursor type
+        const setType = (next: string) => {
+            if (next === type) return;
+            type = next;
+            el.dataset.type = next;
+        };
+
+        // Only runs while the cursor is catching up; sleeps when it has arrived.
+        const animate = (time: number) => {
+            const dt = lastTime ? Math.min(time - lastTime, 64) : 16.7;
+            lastTime = time;
+            const k = 1 - Math.pow(1 - FOLLOW, dt / 16.7); // same feel at 60/120/144Hz
+            currentX += (mouseX - currentX) * k;
+            currentY += (mouseY - currentY) * k;
+
+            const done = Math.abs(mouseX - currentX) < 0.1 && Math.abs(mouseY - currentY) < 0.1;
+            if (done) { currentX = mouseX; currentY = mouseY; }
+            el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+
+            if (done) { rafId = 0; lastTime = 0; }
+            else rafId = requestAnimationFrame(animate);
+        };
+
         const handleMouseMove = (e: MouseEvent) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+            if (!rafId) rafId = requestAnimationFrame(animate);
 
             const target = e.target as HTMLElement;
             const selection = window.getSelection();
-            const isSelectingText = selection && selection.toString().length > 0;
-
-            if (isSelectingText) {
-                setCursorType('text');
-            } else if (target.closest('a, button, [role="button"]')) {
-                setCursorType('pointer');
-            } else if (
-                target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
-            ) {
-                setCursorType('text');
-            } else {
-                setCursorType('default');
-            }
+            const isSelectingText = !!selection && !selection.isCollapsed; // no string allocation per move
+            if (isSelectingText) setType('text');
+            else if (target.closest?.('a, button, [role="button"]')) setType('pointer');
+            else if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') setType('text');
+            else setType('default');
         };
 
         // Show cursor when mouse enters the window
         const handleMouseEnter = () => {
-            setIsVisible(true);
+            el.dataset.visible = 'true';
             document.body.style.cursor = 'none';
         };
 
         // Hide cursor when mouse leaves the window
         const handleMouseLeave = () => {
-            setIsVisible(false);
+            el.dataset.visible = 'false';
             document.body.style.cursor = 'auto';
         };
 
-        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mousemove', handleMouseMove, { passive: true });
         document.addEventListener('mouseenter', handleMouseEnter);
         document.addEventListener('mouseleave', handleMouseLeave);
-
-        // Smooth cursor animation
-        let animationFrameId: number;
-        const animate = () => {
-            currentX += (mouseX - currentX) * speed;
-            currentY += (mouseY - currentY) * speed;
-
-            if (cursorRef.current) {
-                cursorRef.current.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%)`;
-            }
-
-            animationFrameId = requestAnimationFrame(animate);
-        };
-        animationFrameId = requestAnimationFrame(animate);
 
         return () => {
             document.body.style.cursor = 'auto';
             document.removeEventListener('mousemove', handleMouseMove);
             document.removeEventListener('mouseenter', handleMouseEnter);
             document.removeEventListener('mouseleave', handleMouseLeave);
-            cancelAnimationFrame(animationFrameId);
+            cancelAnimationFrame(rafId);
             document.head.removeChild(style);
         };
     }, []);
 
     return (
-        <CursorWrapper ref={cursorRef} $cursorType={cursorType} $isVisible={isVisible}>
+        <CursorWrapper ref={cursorRef} data-type="default" data-visible="true">
             {/* Default cursor */}
             <svg
                 className="default-cursor"

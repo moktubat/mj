@@ -27,6 +27,11 @@ body {
   }
 }
 
+html {
+  /* keep scrollbar space reserved so locking scroll (menu open) doesn't shift the layout */
+  scrollbar-gutter: stable;
+}
+
 html.lenis,
 html.lenis body {
   height: auto;

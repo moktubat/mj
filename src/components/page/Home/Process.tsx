@@ -83,6 +83,8 @@ const GraphWrap = styled.div`
 
   @media ${device.xl}       { transform: scale(0.88); height: 704px; }
   @media (max-width: 1180px) { transform: scale(0.76); height: 608px; }
+  /* short laptops (e.g. 1366×768, 1280×720): fit the whole graph in one screen */
+  @media (min-width: 1025px) and (max-height: 820px) { transform: scale(0.76); height: 608px; }
 
   /* stacked cards */
   @media ${device.lg} {

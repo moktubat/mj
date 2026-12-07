@@ -164,11 +164,13 @@ const DotField = memo(({
             m.prevY = m.y;
         }
 
-        const speedInterval = setInterval(updateMouseSpeed, 20);
+        let speedInterval: ReturnType<typeof setInterval> | undefined;
+        let isVisible = false;
         let frameCount = 0;
         let settle = 0; // Persist across frames for idle settling
 
         function tick() {
+            if (!isVisible) { rafRef.current = null; return; }
             frameCount++;
             const dots = dotsRef.current;
             const m = mouseRef.current;
@@ -273,10 +275,27 @@ const DotField = memo(({
             rafRef.current = requestAnimationFrame(tick);
         }
 
+        // Only animate while the section is on screen. Before, moving the mouse anywhere
+        // on the page redrew every dot of every (off-screen) field for ~90 frames.
+        function start() {
+            if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick);
+            if (!speedInterval) speedInterval = setInterval(updateMouseSpeed, 20);
+        }
+        function stop() {
+            if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+            clearInterval(speedInterval);
+            speedInterval = undefined;
+        }
+        const io = new IntersectionObserver(([entry]) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible) start(); else stop();
+        });
+        io.observe(canvas);
+
         doResize();
         window.addEventListener('resize', resize);
         window.addEventListener('mousemove', onMouseMove, { passive: true });
-        rafRef.current = requestAnimationFrame(tick);
 
         rebuildRef.current = () => {
             const { w, h } = sizeRef.current;
@@ -284,8 +303,8 @@ const DotField = memo(({
         };
 
         return () => {
-            if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-            clearInterval(speedInterval);
+            io.disconnect();
+            stop();
             clearTimeout(resizeTimer);
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', onMouseMove);

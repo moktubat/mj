@@ -223,33 +223,66 @@ const Skills: React.FC = () => {
       const strength = 0.45;
       const maxDistance = 200;
 
-      const onMouseMove = (e: MouseEvent) => {
-        bubbles.forEach((bubble) => {
-          const rect = bubble.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const centerY = rect.top + rect.height / 2;
+      // One reusable tween per axis per bubble (was: ~2 new tweens per bubble on every mousemove).
+      const movers = bubbles.map((bubble) => ({
+        bubble,
+        xTo: gsap.quickTo(bubble, "x", { duration: 0.3, ease: "power3.out" }),
+        yTo: gsap.quickTo(bubble, "y", { duration: 0.3, ease: "power3.out" }),
+        resetX: gsap.quickTo(bubble, "x", { duration: 0.6, ease: "power3.out" }),
+        resetY: gsap.quickTo(bubble, "y", { duration: 0.6, ease: "power3.out" }),
+        attracted: false,
+      }));
 
-          const dx = e.clientX - centerX;
-          const dy = e.clientY - centerY;
+      let mouseX = 0;
+      let mouseY = 0;
+      let rafId = 0;
+      let active = false;
+
+      // Read all rects first, then write — at most once per frame.
+      const update = () => {
+        rafId = 0;
+        const rects = movers.map((m) => m.bubble.getBoundingClientRect());
+        movers.forEach((m, i) => {
+          const rect = rects[i];
+          const dx = mouseX - (rect.left + rect.width / 2);
+          const dy = mouseY - (rect.top + rect.height / 2);
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < maxDistance) {
             const magneticStrength = strength * (1 - distance / maxDistance);
-            gsap.to(bubble, {
-              x: dx * magneticStrength,
-              y: dy * magneticStrength,
-              duration: 0.3,
-              ease: "power3.out",
-            });
-          } else {
-            gsap.to(bubble, { x: 0, y: 0, duration: 0.6, ease: "power3.out" });
+            m.xTo(dx * magneticStrength);
+            m.yTo(dy * magneticStrength);
+            m.attracted = true;
+          } else if (m.attracted) {
+            m.resetX(0);
+            m.resetY(0);
+            m.attracted = false;
           }
         });
       };
 
-      window.addEventListener("mousemove", onMouseMove);
+      const onMouseMove = (e: MouseEvent) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!rafId) rafId = requestAnimationFrame(update);
+      };
 
-      return () => window.removeEventListener("mousemove", onMouseMove);
+      // Listen only while the section is on screen.
+      ScrollTrigger.create({
+        trigger: ".skills-section",
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => {
+          if (self.isActive && !active) window.addEventListener("mousemove", onMouseMove, { passive: true });
+          if (!self.isActive && active) window.removeEventListener("mousemove", onMouseMove);
+          active = self.isActive;
+        },
+      });
+
+      return () => {
+        window.removeEventListener("mousemove", onMouseMove);
+        cancelAnimationFrame(rafId);
+      };
     }, containerRef);
 
     return () => ctx.revert();

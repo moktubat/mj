@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import gsap from 'gsap';
 import SectionBackground from '@/components/common/Background/SectionBackground';
 import { FONT } from '@/styles/font';
 import { device } from '@/styles/device';
+import AnimatedCounter from '@/components/common/AnimatedCounter';
 
 /* ─── STYLED COMPONENTS ──── */
 
@@ -29,7 +30,10 @@ const HeroContainer = styled.div`
   justify-content: center;
   align-items: flex-start;
 
-  @media ${device.md} { min-height: 80dvh; padding: 0; }
+  /* top padding keeps the intro clear of the fixed header on short phones */
+  @media ${device.md} { min-height: 80dvh; padding: 96px 0 40px; }
+  @media ${device.sm} { padding: 80px 0 32px; }
+  @media ${device.shortLandscape} { padding: 88px 0 32px; }
 `;
 
 const Title = styled.h1`
@@ -62,13 +66,14 @@ const MuktobatSpan = styled.span`
 `;
 
 const MainHeading = styled.h2`
-  margin: 60px 0;
+  /* spacing and width also follow viewport height, so the heading fits short laptops / landscape phones */
+  margin: clamp(24px, 7vh, 60px) 0;
   display: flex;
-  gap: 48px;
+  gap: clamp(16px, 4.5vh, 48px);
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-  max-width: 1091px;
+  max-width: min(1091px, 150vh);
 
   svg { display: block; height: auto; }
   .fe { width: 79.83%; }
@@ -241,27 +246,11 @@ const DownloadIconSVG = () => (
 /* ─── HERO COMPONENT ─────────────────────────────────────────── */
 
 const Hero = () => {
-  const [count, setCount] = useState(0);
 
   const frontEndRef = useRef<SVGSVGElement>(null);
   const developerRef = useRef<SVGSVGElement>(null);
   const operRef = useRef<SVGSVGElement>(null);
   const perRef = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    const duration = 2000;
-    const target = 3;
-    const steps = 60;
-    const increment = target / steps;
-    const stepDuration = duration / steps;
-    let current = 0;
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) { setCount(target); clearInterval(timer); }
-      else setCount(Math.floor(current));
-    }, stepDuration);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (!frontEndRef.current || !developerRef.current || !operRef.current || !perRef.current) return;
@@ -355,7 +344,7 @@ const Hero = () => {
           <VerticalDivider />
 
           <ExperienceBox>
-            <CounterNumber>{count.toString().padStart(2, '0')}+</CounterNumber>
+            <CounterNumber><AnimatedCounter value={3} pad={2} suffix="+" /></CounterNumber>
             <CounterLabel>Years of experience</CounterLabel>
           </ExperienceBox>
         </BottomSection>

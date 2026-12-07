@@ -1,12 +1,13 @@
 "use client";
 import { FONT } from "@/styles/font";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import styled from "styled-components";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { device } from "@/styles/device";
+import AnimatedCounter from "@/components/common/AnimatedCounter";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -236,9 +237,6 @@ const GithubIcon = () => (
 );
 
 const About = () => {
-  const [yearsCount, setYearsCount] = useState(0);
-  const [projectsCount, setProjectsCount] = useState(0);
-  const [clientsCount, setClientsCount] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -299,36 +297,8 @@ const About = () => {
       };
     }, sectionRef);
 
-    const animateCount = (
-      target: number,
-      setter: React.Dispatch<React.SetStateAction<number>>,
-      duration: number = 2000
-    ) => {
-      const steps = 60;
-      const increment = target / steps;
-      const stepDuration = duration / steps;
-      let current = 0;
-      const timer = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-          setter(target);
-          clearInterval(timer);
-        } else {
-          setter(Math.floor(current));
-        }
-      }, stepDuration);
-      return timer;
-    };
-
-    const timer1 = animateCount(3, setYearsCount);
-    const timer2 = animateCount(50, setProjectsCount);
-    const timer3 = animateCount(30, setClientsCount);
-
     return () => {
       ctx.revert();
-      clearInterval(timer1);
-      clearInterval(timer2);
-      clearInterval(timer3);
     };
   }, []);
 
@@ -389,17 +359,17 @@ const About = () => {
 
         <CountSection>
           <CountBox>
-            <CountNumber>{yearsCount.toString().padStart(2, '0')}+</CountNumber>
+            <CountNumber><AnimatedCounter value={3} pad={2} suffix="+" /></CountNumber>
             <CountLabel>Years of experience</CountLabel>
           </CountBox>
 
           <CountBox>
-            <CountNumber>{projectsCount.toString().padStart(2, '0')}+</CountNumber>
+            <CountNumber><AnimatedCounter value={50} pad={2} suffix="+" /></CountNumber>
             <CountLabel>Projects completed</CountLabel>
           </CountBox>
 
           <CountBox>
-            <CountNumber>{clientsCount.toString().padStart(2, '0')}+</CountNumber>
+            <CountNumber><AnimatedCounter value={30} pad={2} suffix="+" /></CountNumber>
             <CountLabel>Happy clients</CountLabel>
           </CountBox>
         </CountSection>

@@ -166,6 +166,12 @@ const BgBand = memo(function BgBand({
         let clock: THREE.Clock | null = null;
         let ro: ResizeObserver | undefined;
         let isInitialized = false;
+        let isVisible = false;
+        // Raw pointer position; converted to canvas space once per rendered frame
+        // (calling getBoundingClientRect on every mousemove forced extra layouts).
+        let clientX = -1;
+        let clientY = -1;
+        let hasPointer = false;
 
         const handleResize = () => {
             if (!renderer) return;
@@ -177,10 +183,9 @@ const BgBand = memo(function BgBand({
         };
 
         const handlePointer = (e: MouseEvent) => {
-            const r = container.getBoundingClientRect();
-            const x = ((e.clientX - r.left) / r.width) * 2 - 1;
-            const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
-            pointerTarget.current.set(x, y);
+            clientX = e.clientX;
+            clientY = e.clientY;
+            hasPointer = true;
         };
 
         const initRenderer = () => {
@@ -217,8 +222,17 @@ const BgBand = memo(function BgBand({
             window.addEventListener('mousemove', handlePointer, { passive: true });
 
             const loop = () => {
-                if (!renderer || !clock) return;
+                if (!renderer || !clock || !isVisible) { rafRef.current = null; return; }
                 const dt = clock.getDelta();
+
+                if (hasPointer) {
+                    const r = container.getBoundingClientRect();
+                    pointerTarget.current.set(
+                        ((clientX - r.left) / r.width) * 2 - 1,
+                        -(((clientY - r.top) / r.height) * 2 - 1)
+                    );
+                    hasPointer = false;
+                }
                 material.uniforms.uTime.value = clock.elapsedTime;
 
                 const amt = Math.min(1, dt * 4);
@@ -228,14 +242,24 @@ const BgBand = memo(function BgBand({
                 renderer.render(scene, camera);
                 rafRef.current = requestAnimationFrame(loop);
             };
-            rafRef.current = requestAnimationFrame(loop);
+            startLoop = () => {
+                if (rafRef.current === null && isVisible) {
+                    if (clock) clock.elapsedTime -= clock.getDelta(); // resume where it paused, no jump
+                    rafRef.current = requestAnimationFrame(loop);
+                }
+            };
+            startLoop();
         };
+        let startLoop = () => {};
 
+        // Init lazily, then keep observing: the shader only renders while on screen
+        // (it used to keep rendering full-screen every frame after scrolling away).
         const io = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting) {
+                isVisible = entry.isIntersecting;
+                if (isVisible) {
                     initRenderer();
-                    io.disconnect();
+                    startLoop();
                 }
             },
             { rootMargin: '200px' }

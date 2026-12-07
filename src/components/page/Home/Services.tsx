@@ -3,10 +3,10 @@
 import { useState } from "react";
 import styled from "styled-components";
 import Image from "next/image";
-import ServiceImage1 from "@/assets/ServiceImage.webp";
-import ServiceImage2 from "@/assets/ServiceImage.webp";
-import ServiceImage3 from "@/assets/ServiceImage.webp";
-import ServiceImage4 from "@/assets/ServiceImage.webp";
+import ServiceImage1 from "@/assets/ServiceImage1.webp";
+import ServiceImage2 from "@/assets/ServiceImage2.webp";
+import ServiceImage3 from "@/assets/ServiceImage3.webp";
+import ServiceImage4 from "@/assets/ServiceImage4.webp";
 
 import { FONT } from "@/styles/font";
 import { device } from "@/styles/device";
@@ -168,7 +168,8 @@ const ServiceTitle = styled.h3<{ $isActive: boolean }>`
 
   @media ${device.lg} { font-size: 30px; }
   @media ${device.md} { font-size: 26px; }
-  @media ${device.sm} { font-size: 19px; line-height: 1.2; }
+  /* scale with width so long words ("DEVELOPMENT") don't break mid-word on 320px screens */
+  @media ${device.sm} { font-size: clamp(15px, 4.9vw, 19px); line-height: 1.2; }
 `;
 
 const ArrowIcon = styled.div<{ $isActive: boolean }>`

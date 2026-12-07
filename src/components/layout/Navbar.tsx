@@ -9,6 +9,7 @@ import { breakpoints } from '@/styles/breakpoints';
 import { FONT } from '@/styles/font';
 import Link from 'next/link';
 import { device } from '@/styles/device';
+import { getLenis } from '@/hooks/useLenis';
 
 /* ─── Animations ─── */
 const menuSlide = {
@@ -57,6 +58,7 @@ const HeaderBar = styled.header`
 
   @media ${device.md} { padding: 16px 10px; }
   @media ${device.sm} { padding: 12px 10px; }
+  @media ${device.shortLandscape} { padding: 12px 10px; }
 `;
 
 
@@ -73,22 +75,13 @@ const MenuBtn = styled.button`
 const Menu = styled(motion.div)`
   height: 100vh;
   height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
   background-color: rgb(41, 41, 41);
   position: fixed;
   right: 0; top: 0;
   color: white;
   z-index: 150;
-  width: 100vw;
-  max-width: 100%;
-  overflow-x: hidden;
-
-  &::-webkit-scrollbar { display: none; }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  width: 100%;
+  max-width: 580px;
 
   @media ${device.md} {
     width: 70%;
@@ -97,27 +90,35 @@ const Menu = styled(motion.div)`
 
 const NavWrapper = styled.div`
   box-sizing: border-box;
-  min-height: 100%;
-  padding: 80px 110px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  &::-webkit-scrollbar { display: none; }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
+  /* vertical spacing scales with viewport height so short laptop screens fit */
+  gap: clamp(24px, 4vh, 40px);
+  padding: clamp(72px, 9vh, 80px) 110px clamp(24px, 6vh, 64px);
 
-  @media ${device.lg} { padding: 80px 64px; }
-  @media ${device.md} { padding: 40px 40px 32px; }
-  @media ${device.sm} { padding: 20px 40px 24px; }
+  @media ${device.xl} { padding-left: 80px; padding-right: 80px; }
+  @media ${device.lg} { padding-left: 64px; padding-right: 64px; }
+  @media ${device.md} { padding: 56px 40px 32px; }
+  @media ${device.sm} { padding: 48px 32px 24px; }
+  @media ${device.shortLandscape} { padding-top: 56px; padding-bottom: 20px; gap: 16px; }
 `;
 
 const NavList = styled.div`
   display: flex;
   flex-direction: column;
   color: #d9d9d9;
-  gap: 8px;
-  margin-top: 40px;
-
-  @media ${device.md} { font-size: 32px; line-height: 44px; }
-  @media ${device.sm} { font-size: 26px; line-height: 38px; }
+  gap: clamp(0px, 0.8vh, 8px);
+  margin-top: clamp(8px, 3vh, 40px);
 `;
 
 const SectionHeader = styled.div`
@@ -180,8 +181,9 @@ const NavLink = styled(Link)`
   text-decoration: none;
   color: #d9d9d9;
   font-family: ${FONT.alphaLyrae};
-  font-size: 48px;
-  line-height: 60px;
+  /* capped by width breakpoints, shrinks with viewport height */
+  font-size: clamp(24px, 5.5vh, 48px);
+  line-height: 1.25;
   font-weight: 500;
   text-transform: uppercase;
   cursor: pointer;
@@ -194,15 +196,10 @@ const NavLink = styled(Link)`
     text-decoration: none;
   }
 
-  @media screen and (max-width: ${breakpoints.md}) {
-    font-size: 32px;
-    line-height: 44px;
-  }
-
-  @media screen and (max-width: ${breakpoints.sm}) {
-    font-size: 24px;
-    line-height: 32px;
-  }
+  @media ${device.lg} { font-size: clamp(24px, 5vh, 40px); }
+  @media ${device.md} { font-size: clamp(22px, 5vh, 32px); }
+  @media ${device.sm} { font-size: clamp(20px, 4.5vh, 24px); }
+  @media ${device.shortLandscape} { font-size: 20px; }
 `;
 
 const MenuLabel = styled.span`
@@ -222,6 +219,8 @@ const MenuLabel = styled.span`
   @media screen and (max-width: ${breakpoints.sm}) {
     font-size: 16px;
   }
+
+  @media ${device.shortLandscape} { font-size: 20px; }
 `;
 
 const LogoWrapper = styled.div`
@@ -241,6 +240,7 @@ const Logo = styled(Link)`
 
   @media ${device.md} { svg { width: 44px; height: 49px; } }
   @media ${device.sm} { svg { width: 36px; height: 40px; } }
+  @media ${device.shortLandscape} { svg { width: 36px; height: 40px; } }
 `;
 
 /* ─── SVG Curve ─── */
@@ -283,14 +283,18 @@ export default function Navbar() {
   const height = typeof window !== 'undefined' ? window.innerHeight : 800;
 
   useEffect(() => {
+    // Lenis scrolls the page from JS, so overflow:hidden alone doesn't stop it — pause it too.
     if (isActive) {
+      getLenis()?.stop();
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
     } else {
+      getLenis()?.start();
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
     }
     return () => {
+      getLenis()?.start();
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
     };
@@ -328,7 +332,7 @@ export default function Navbar() {
       <AnimatePresence mode="wait">
         {isActive && (
           <Menu variants={menuSlide} initial="initial" animate="enter" exit="exit">
-            <NavWrapper>
+            <NavWrapper data-lenis-prevent>
 
               {/* Nav links */}
               <NavList onMouseLeave={() => setSelectedIndicator(pathname)}>
