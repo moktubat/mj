@@ -334,12 +334,16 @@ const Hero = () => {
             high-performing websites.
           </Description>
 
-          <DownloadButton href="/MoktubatJaman_Resume.pdf" download>
-            <ButtonText>Download Resume</ButtonText>
-            <ButtonIcon>
-              <DownloadIconSVG />
-            </ButtonIcon>
-          </DownloadButton>
+          <DownloadButton
+  href="https://drive.google.com/file/d/1L1WMy0F2QvBhxhumRD6W1VNAQ6ZOkveA/view?usp=drive_link"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <ButtonText>View Resume</ButtonText>
+  <ButtonIcon>
+    <DownloadIconSVG />
+  </ButtonIcon>
+</DownloadButton>
 
           <VerticalDivider />
 
