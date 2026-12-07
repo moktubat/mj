@@ -334,7 +334,7 @@ const Hero = () => {
             high-performing websites.
           </Description>
 
-          <DownloadButton href="/resume.pdf" download>
+          <DownloadButton href="/MoktubatJaman_Resume.pdf" download>
             <ButtonText>Download Resume</ButtonText>
             <ButtonIcon>
               <DownloadIconSVG />
