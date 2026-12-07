@@ -33,52 +33,6 @@ const CardLink = styled(Link)`
   text-decoration: none;
 `;
 
-/* --- UPDATED: Project Logo Component --- */
-const ProjectLogo = styled.div`
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.9); /* Fallback for transparent logos */
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  pointer-events: none; /* Let the CardLink handle clicks */
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* hidden only where the hover animation can reveal it */
-  @media (hover: hover) { 
-    opacity: 0; 
-    transform: scale(0.8) translateY(-10px); 
-  }
-
-  @media ${device.md} {
-    top: 20px;
-    left: 20px;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-  }
-
-  @media ${device.sm} {
-    top: 16px;
-    left: 16px;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-  }
-`;
-
 const CardImage = styled.div`
   width: 100%;
   height: 100%;
@@ -259,7 +213,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     const tagsRef = useRef<HTMLDivElement>(null);
     const categoryRef = useRef<HTMLSpanElement>(null);
     const descRef = useRef<HTMLParagraphElement>(null);
-    const logoRef = useRef<HTMLDivElement>(null); // Added Logo Ref
 
     useLayoutEffect(() => {
         if (!cardRef.current || !titleRef.current) return;
@@ -267,7 +220,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
         const cardPaths = cardRef.current.querySelectorAll<SVGPathElement>(".svg-stroke path");
         const tagItems = cardRef.current.querySelectorAll<HTMLElement>(".tag-item");
-        const logoEl = logoRef.current;
 
         // SplitText with mask
         splitRef.current = SplitText.create(titleRef.current, {
@@ -281,7 +233,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         gsap.set(tagItems, { opacity: 0, y: 20, scale: 0.9 });
         gsap.set(categoryRef.current, { opacity: 0, x: 20 });
         gsap.set(descRef.current, { opacity: 0, y: 12 });
-        if (logoEl) gsap.set(logoEl, { opacity: 0, scale: 0.8, y: -10 }); // Logo initial state
 
         // stroke-dasharray init
         cardPaths.forEach((path) => {
@@ -307,21 +258,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                     0
                 );
             });
-
-            // Logo
-            if (logoEl) {
-                tl.to(
-                    logoEl,
-                    {
-                        opacity: 1,
-                        scale: 1,
-                        y: 0,
-                        duration: 0.5,
-                        ease: "power3.out",
-                    },
-                    0.2 // Animates in alongside tags
-                );
-            }
 
             // Title words
             tl.to(
@@ -393,21 +329,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 );
             });
 
-            // Logo
-            if (logoEl) {
-                tl.to(
-                    logoEl,
-                    {
-                        opacity: 0,
-                        scale: 0.8,
-                        y: -10,
-                        duration: 0.35,
-                        ease: "power3.out",
-                    },
-                    0
-                );
-            }
-
             // Title words
             tl.to(
                 splitRef.current!.words,
@@ -475,19 +396,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         <CardContainer ref={cardRef} id={project.id}>
             {project.link && (
                 <CardLink href={project.link} aria-label={`View ${project.title}`} />
-            )}
-
-            {/* --- UPDATED: Added ref to ProjectLogo --- */}
-            {project.logo && (
-                <ProjectLogo ref={logoRef}>
-                    <Image
-                        src={project.logo}
-                        alt={`${project.title} logo`}
-                        width={52}
-                        height={52}
-                        style={{ objectFit: "cover" }}
-                    />
-                </ProjectLogo>
             )}
 
             <CardImage>

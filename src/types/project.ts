@@ -4,7 +4,6 @@ export type Project = {
   description: string;
   tags: string[];
   image: string;
-  logo: string;
   stroke1Color: string;
   stroke2Color: string;
   category: string;
