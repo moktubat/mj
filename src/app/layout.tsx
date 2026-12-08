@@ -45,6 +45,10 @@ export const metadata: Metadata = {
 
   authors: [{ name: "Moktubat Jaman" }],
 
+  icons: {
+    icon: [{ url: "/MJ-Logo.svg", type: "image/svg+xml" }],
+  },
+
   openGraph: {
     title: "Moktubat Jaman — Frontend Developer",
     description:

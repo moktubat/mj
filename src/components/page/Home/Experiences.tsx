@@ -284,16 +284,16 @@ type Experience = {
 const experiences: Experience[] = [
   {
     id: 1,
-    title: "Frontend Developer",
-    company: "Jamroll Limited - Mirpur DOHS, Dhaka",
+    title: "Software Engineer",
+    company: "JamRoll Studio - Mirpur DOHS",
     duration: "Feb 2024 to Present",
     logo: "/jamroll.svg",
   },
   {
     id: 2,
-    title: "Frontend Developer",
-    company: "Prayers Connect Inc. - NY, United States",
-    duration: "Jan 2024 to Jun 2024",
+    title: "Software Engineer",
+    company: "Prayers Connect Inc. - US based company",
+    duration: "Dec 2023 to Jun 2024",
     logo: "/prayers-connect.png",
   },
   {

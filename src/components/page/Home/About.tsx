@@ -241,7 +241,7 @@ const About = () => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const storyFillEl = document.querySelector(".story-fill");
+      const storyFillEl = sectionRef.current?.querySelector(".story-fill");
       let storySplit: SplitText | null = null;
 
       if (storyFillEl) {
@@ -249,12 +249,17 @@ const About = () => {
           type: "words,chars",
         });
 
+        // SplitText gives every word and char `position: relative`, which makes each of
+        // the ~100 wrappers its own paint layer. Nothing here is offset or stacked, so
+        // `static` renders identically and the per-frame color changes repaint far less.
         gsap.set(storySplit.chars, {
           color: "#afafaf4D",
+          position: "static",
         });
 
         gsap.set(storySplit.words, {
           whiteSpace: "nowrap",
+          position: "static",
         });
 
         gsap.to(storySplit.chars, {
@@ -267,28 +272,6 @@ const About = () => {
             end: "bottom 35%",
             scrub: true,
           },
-        });
-      }
-
-      const para = document.querySelector(".about-text");
-      if (para) {
-        let clutter = "";
-        para.textContent!.split("").forEach((e) => {
-          clutter += `<span>${e}</span>`;
-        });
-        para.innerHTML = clutter;
-
-        gsap.set(".about-text span", { opacity: 0.1, color: "#1E1E1E" });
-        gsap.to(".about-text span", {
-          scrollTrigger: {
-            trigger: ".about-text",
-            start: "top 70%",
-            end: "bottom 30%",
-            scrub: 1,
-          },
-          opacity: 1,
-          color: "#1E1E1E",
-          stagger: 0.03,
         });
       }
 

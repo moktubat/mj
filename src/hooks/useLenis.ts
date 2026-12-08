@@ -29,7 +29,11 @@ export const useLenis = () => {
       lenis.raf(time * 1000);
     };
 
-    gsap.ticker.add(update);
+    // Run Lenis first in each tick (prioritize = true), before GSAP renders its tweens.
+    // Lenis scrolls with window.scrollTo, which forces the browser to recalculate any
+    // styles written earlier in the same tick; going first means there are none yet,
+    // so each frame gets one style pass instead of a forced extra one.
+    gsap.ticker.add(update, false, true);
     gsap.ticker.lagSmoothing(0);
 
     return () => {

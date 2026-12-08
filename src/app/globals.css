@@ -70,7 +70,9 @@ svg {
 /* -------- Regular -------- */
 @font-face {
   font-family: "Okta Neue";
-  src: url("/font/OktaNeue/OktaNeue-Regular.ttf") format("truetype");
+  src:
+    url("/font/OktaNeue/OktaNeue-Regular.woff2") format("woff2"),
+    url("/font/OktaNeue/OktaNeue-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -79,7 +81,9 @@ svg {
 /* -------- Medium -------- */
 @font-face {
   font-family: "Okta Neue";
-  src: url("/font/OktaNeue/OktaNeue-Medium.ttf") format("truetype");
+  src:
+    url("/font/OktaNeue/OktaNeue-Medium.woff2") format("woff2"),
+    url("/font/OktaNeue/OktaNeue-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -88,7 +92,9 @@ svg {
 /* -------- AlphaLyrae Medium -------- */
 @font-face {
   font-family: "AlphaLyrae";
-  src: url("/font/alpha_lyrae/AlphaLyrae-Medium.ttf") format("truetype");
+  src:
+    url("/font/alpha_lyrae/AlphaLyrae-Medium.woff2") format("woff2"),
+    url("/font/alpha_lyrae/AlphaLyrae-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;

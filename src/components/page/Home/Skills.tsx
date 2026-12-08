@@ -19,6 +19,7 @@ import {
   ReactJsBubble,
 } from "@/components/common/skillsBubbles";
 import { FONT } from "@/styles/font";
+import { pauseWhenOffscreen } from "@/utils/pauseWhenOffscreen";
 import { device } from "@/styles/device";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -157,6 +158,7 @@ const Bubble = styled.figure`
 
 /* ---------------- COMPONENT ---------------- */
 const Skills: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bubblesRef = useRef<HTMLElement[]>([]);
 
@@ -167,11 +169,15 @@ const Skills: React.FC = () => {
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const bubbles = bubblesRef.current;
-      const title = document.querySelector(".skills-section h2") as HTMLElement;
+      // Pass the section element itself: selector strings are resolved inside this context's
+      // scope (the container), and the section is its parent, so ".skills-section" never matched.
+      const section = sectionRef.current;
+      const title = section?.querySelector("h2") as HTMLElement;
+      const floatTweens: gsap.core.Tween[] = [];
 
       const enterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: ".skills-section",
+          trigger: section,
           start: "top 70%",
         },
       });
@@ -204,15 +210,16 @@ const Skills: React.FC = () => {
           ease: "sine.inOut",
           paused: true,
         });
+        floatTweens.push(floatTween);
 
         ScrollTrigger.create({
-          trigger: ".skills-section",
+          trigger: section,
           start: "top 75%",
           onEnter: () => floatTween.play(),
         });
 
         ScrollTrigger.create({
-          trigger: ".skills-section",
+          trigger: section,
           start: "top bottom",
           end: "bottom top",
           scrub: 1.2,
@@ -269,7 +276,7 @@ const Skills: React.FC = () => {
 
       // Listen only while the section is on screen.
       ScrollTrigger.create({
-        trigger: ".skills-section",
+        trigger: section,
         start: "top bottom",
         end: "bottom top",
         onToggle: (self) => {
@@ -279,7 +286,11 @@ const Skills: React.FC = () => {
         },
       });
 
+      // The float loops run forever once started; stop them while Skills is off screen.
+      const stopPausing = pauseWhenOffscreen(section, floatTweens);
+
       return () => {
+        stopPausing();
         window.removeEventListener("mousemove", onMouseMove);
         cancelAnimationFrame(rafId);
       };
@@ -289,7 +300,7 @@ const Skills: React.FC = () => {
   }, []);
 
   return (
-    <Section className="skills-section">
+    <Section ref={sectionRef} className="skills-section">
       <Container ref={containerRef}>
         <Title>
           <span>SKILLS &</span> <span>Expertise</span>

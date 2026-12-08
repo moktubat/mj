@@ -7,6 +7,7 @@ import SectionBackground from '@/components/common/Background/SectionBackground'
 import { FONT } from '@/styles/font';
 import { device } from '@/styles/device';
 import AnimatedCounter from '@/components/common/AnimatedCounter';
+import { pauseWhenOffscreen } from '@/utils/pauseWhenOffscreen';
 
 /* ─── STYLED COMPONENTS ──── */
 
@@ -278,7 +279,12 @@ const Hero = () => {
         delay: 1.5
       });
 
+    // The "O" loop never ends; stop it while the hero is scrolled out of view.
+    // Observe the hero section, not the SVG: the SVG scales to 0 during the loop.
+    const stopPausing = pauseWhenOffscreen(operRef.current.closest('section'), [operInfiniteTl]);
+
     return () => {
+      stopPausing();
       entranceTl.kill();
       operInfiniteTl.kill();
     };

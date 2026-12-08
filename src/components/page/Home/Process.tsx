@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+// Same entry point as every other file, so the bundle carries one ScrollTrigger.
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { pauseWhenOffscreen } from "@/utils/pauseWhenOffscreen";
 import { FONT } from "@/styles/font";
 import DesignIcon from "@/assets/DesignIcon.svg";
 import DevelopIcon from "@/assets/DevelopIcon.svg";
@@ -196,6 +198,7 @@ const Process = () => {
   );
 
   useEffect(() => {
+    let stopPausing = () => {};
     const ctx = gsap.context(() => {
       const bubbles = bubblesRef.current.filter(Boolean);
       const isMobile = window.matchMedia("(max-width: 1024px)").matches;
@@ -228,7 +231,7 @@ const Process = () => {
           ease: "elastic.out(1, 0.6)",
         });
 
-        bubbles.forEach((bubble, index) => {
+        const floatTweens = bubbles.map((bubble, index) =>
           gsap.to(bubble, {
             y: "+=12",
             duration: 3 + index * 0.3,
@@ -237,8 +240,10 @@ const Process = () => {
             delay: index * 0.2,
             force3D: true,
             transformPerspective: 1000,
-          });
-        });
+          })
+        );
+        // The float loops never end; stop them while the section is off screen.
+        stopPausing = pauseWhenOffscreen(sectionRef.current, floatTweens);
 
         const descriptions = bubbles.map((bubble) =>
           bubble?.querySelector('[class*="StepDesc"]')
@@ -260,7 +265,10 @@ const Process = () => {
         });
       }
     }, sectionRef);
-    return () => ctx.revert();
+    return () => {
+      stopPausing();
+      ctx.revert();
+    };
   }, []);
 
   return (

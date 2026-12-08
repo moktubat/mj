@@ -526,7 +526,8 @@ const Footer = () => {
         <FooterDivider />
 
         <BottomSection>
-          <BottomLeft>© {currentYear} Moktubat Jaman, All Rights Reserved</BottomLeft>
+          {/* The page is prerendered at build time, so the year can differ from the visitor's clock. */}
+          <BottomLeft suppressHydrationWarning>© {currentYear} Moktubat Jaman, All Rights Reserved</BottomLeft>
 
           <BottomRight>
             <BottomRightText>
