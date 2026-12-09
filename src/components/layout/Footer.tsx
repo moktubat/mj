@@ -461,12 +461,12 @@ const Footer = () => {
             <GetInTouch>GET IN TOUCH</GetInTouch>
             <Divider />
             <LeftText>
-              A Freelance Front-End Developer based in Dhaka, specializing in React, Next.js, <br />
-              and the MERN stack — building modern, sustainable, and high-performing websites.
+              A Software Engineer based in Dhaka, focused on front-end — <br />
+              building fast, responsive web apps with React and Next.js.
             </LeftText>
             <SocialIcons>
               <SocialIconWrapper
-                href="https://facebook.com/moktubat"
+                href="https://www.facebook.com/moktubat/"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-tooltip="Follow on Facebook"
@@ -476,7 +476,7 @@ const Footer = () => {
               </SocialIconWrapper>
 
               <SocialIconWrapper
-                href="https://linkedin.com/in/moktubat"
+                href="https://www.linkedin.com/in/moktubat/"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-tooltip="Connect on LinkedIn"

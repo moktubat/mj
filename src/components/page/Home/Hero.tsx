@@ -244,6 +244,37 @@ const DownloadIconSVG = () => (
   </svg>
 );
 
+/* ─── "O" LOOP AS A WEB ANIMATION ────────────────────────────── */
+
+// GSAP's elastic.out(1, 0.6) and power2.in, sampled into CSS linear() easings so the loop can
+// run on the compositor instead of GSAP rewriting the element's style on every frame.
+const elasticOut = (p: number) =>
+  p === 1 ? 1 : Math.pow(2, -10 * p) * Math.sin((p - 0.15) * ((2 * Math.PI) / 0.6)) + 1;
+const power2In = (p: number) => p * p;
+const toLinear = (ease: (p: number) => number, steps: number) =>
+  `linear(${Array.from({ length: steps + 1 }, (_, i) => +ease(i / steps).toFixed(4)).join(', ')})`;
+
+const O_IN = 1.2, O_HOLD = 1.5, O_OUT = 1, O_GAP = 2; // seconds, same as the GSAP timeline
+const O_CYCLE = O_IN + O_HOLD + O_OUT + O_GAP;
+const O_HIDDEN_IN = 'translate(0px, 30px) rotate(-180deg) scale(0)';
+const O_SHOWN = 'translate(0px, 0px) rotate(0deg) scale(1)';
+const O_HIDDEN_OUT = 'translate(0px, -20px) rotate(180deg) scale(0)';
+
+function playOLoop(el: SVGSVGElement): Animation | null {
+  if (typeof el.animate !== 'function' || typeof CSS === 'undefined' ||
+      !CSS.supports('animation-timing-function', 'linear(0, 1)')) return null;
+  return el.animate(
+    [
+      { offset: 0, opacity: 0, transform: O_HIDDEN_IN, easing: toLinear(elasticOut, 120) },
+      { offset: O_IN / O_CYCLE, opacity: 1, transform: O_SHOWN, easing: 'linear' },
+      { offset: (O_IN + O_HOLD) / O_CYCLE, opacity: 1, transform: O_SHOWN, easing: toLinear(power2In, 20) },
+      { offset: (O_IN + O_HOLD + O_OUT) / O_CYCLE, opacity: 0, transform: O_HIDDEN_OUT, easing: 'linear' },
+      { offset: 1, opacity: 0, transform: O_HIDDEN_OUT },
+    ],
+    { duration: O_CYCLE * 1000, iterations: Infinity },
+  );
+}
+
 /* ─── HERO COMPONENT ─────────────────────────────────────────── */
 
 const Hero = () => {
@@ -264,6 +295,25 @@ const Hero = () => {
     entranceTl.to(developerRef.current, { opacity: 1, y: 0, duration: 1 }, 0.3);
     entranceTl.to(perRef.current, { opacity: 1, y: 0, duration: 1, ease: 'back.out(1.4)' }, 0.9);
 
+    // The "O" loop never ends; stop it while the hero is scrolled out of view.
+    // Observe the hero section, not the SVG: the SVG scales to 0 during the loop.
+    const heroSection = operRef.current.closest('section');
+
+    const oAnim = playOLoop(operRef.current);
+    if (oAnim) {
+      const stopPausingO = pauseWhenOffscreen(heroSection, [{
+        paused: () => oAnim.playState !== 'running',
+        pause: () => oAnim.pause(),
+        resume: () => oAnim.play(),
+      }]);
+      return () => {
+        stopPausingO();
+        entranceTl.kill();
+        oAnim.cancel();
+      };
+    }
+
+    // Fallback for browsers without CSS linear() easing: the original GSAP loop.
     const operInfiniteTl = gsap.timeline({ repeat: -1, repeatDelay: 2 });
     operInfiniteTl.fromTo(operRef.current,
       { opacity: 0, scale: 0, rotation: -180, y: 30 },
@@ -279,9 +329,7 @@ const Hero = () => {
         delay: 1.5
       });
 
-    // The "O" loop never ends; stop it while the hero is scrolled out of view.
-    // Observe the hero section, not the SVG: the SVG scales to 0 during the loop.
-    const stopPausing = pauseWhenOffscreen(operRef.current.closest('section'), [operInfiniteTl]);
+    const stopPausing = pauseWhenOffscreen(heroSection, [operInfiniteTl]);
 
     return () => {
       stopPausing();
@@ -335,9 +383,9 @@ const Hero = () => {
 
         <BottomSection>
           <Description>
-            A Freelance Front-End Developer based in Dhaka, Bangladesh, specializing in
-            React, Next.js, and the MERN stack — building modern, sustainable, and
-            high-performing websites.
+            A Software Engineer based in Dhaka, Bangladesh, specializing in front-end
+            development with React and Next.js — building modern, responsive web apps,
+            REST APIs with Node.js and MongoDB, and WordPress sites.
           </Description>
 
           <DownloadButton

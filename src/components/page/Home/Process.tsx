@@ -199,6 +199,7 @@ const Process = () => {
 
   useEffect(() => {
     let stopPausing = () => {};
+    let floatAnimsToCancel: Animation[] = [];
     const ctx = gsap.context(() => {
       const bubbles = bubblesRef.current.filter(Boolean);
       const isMobile = window.matchMedia("(max-width: 1024px)").matches;
@@ -231,19 +232,31 @@ const Process = () => {
           ease: "elastic.out(1, 0.6)",
         });
 
-        const floatTweens = bubbles.map((bubble, index) =>
-          gsap.to(bubble, {
-            y: "+=12",
-            duration: 3 + index * 0.3,
-            repeat: -1, yoyo: true,
-            ease: "power1.inOut",
-            delay: index * 0.2,
-            force3D: true,
-            transformPerspective: 1000,
-          })
-        );
+        // Float loops (same 12px drift, durations, delays and easing as the old GSAP yoyo tweens).
+        // They animate the CSS `translate` property as Web Animations: that composes with the
+        // `transform` GSAP writes for the entrance/hover (translate is applied first, like GSAP's y),
+        // and runs on the compositor instead of rewriting styles every frame.
+        const floatAnims: Animation[] = [];
+        bubbles.forEach((bubble, index) => {
+          if (!bubble || typeof bubble.animate !== "function") return;
+          floatAnims.push(bubble.animate(
+            [{ translate: "0px 0px" }, { translate: "0px 12px" }],
+            {
+              duration: (3 + index * 0.3) * 1000,
+              delay: index * 200,
+              iterations: Infinity,
+              direction: "alternate",
+              easing: "cubic-bezier(0.45, 0, 0.55, 1)", // power1.inOut
+            },
+          ));
+        });
         // The float loops never end; stop them while the section is off screen.
-        stopPausing = pauseWhenOffscreen(sectionRef.current, floatTweens);
+        stopPausing = pauseWhenOffscreen(sectionRef.current, floatAnims.map((a) => ({
+          paused: () => a.playState !== "running",
+          pause: () => a.pause(),
+          resume: () => a.play(),
+        })));
+        floatAnimsToCancel = floatAnims;
 
         const descriptions = bubbles.map((bubble) =>
           bubble?.querySelector('[class*="StepDesc"]')
@@ -267,6 +280,7 @@ const Process = () => {
     }, sectionRef);
     return () => {
       stopPausing();
+      floatAnimsToCancel.forEach((a) => a.cancel());
       ctx.revert();
     };
   }, []);

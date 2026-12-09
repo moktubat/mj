@@ -442,7 +442,6 @@ export default function Experiences() {
                       alt={`${experience.company} logo`}
                       width={54}
                       height={54}
-                      priority={index === 0}
                     />
                   </LogoBox>
                 )}

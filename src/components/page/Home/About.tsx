@@ -319,19 +319,19 @@ const About = () => {
 
             <SocialIcons>
               <SocialIconWrapper
-                href="https://facebook.com"
+                href="https://www.facebook.com/moktubat/"
                 target="_blank"
               >
                 <FacebookIcon />
               </SocialIconWrapper>
               <SocialIconWrapper
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/moktubat/"
                 target="_blank"
               >
                 <LinkedInIcon />
               </SocialIconWrapper>
               <SocialIconWrapper
-                href="https://github.com"
+                href="https://github.com/moktubat"
                 target="_blank"
               >
                 <GithubIcon />

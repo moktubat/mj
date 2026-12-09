@@ -67,11 +67,13 @@ svg {
   background-color: #e64e3f;
 }
 
+/* Okta Neue woff2 files are Latin subsets (Basic/Latin-1/Ext-A/B, punctuation, arrows,
+   all OpenType features kept); the full-charset .ttf stays as the fallback. */
 /* -------- Regular -------- */
 @font-face {
   font-family: "Okta Neue";
   src:
-    url("/font/OktaNeue/OktaNeue-Regular.woff2") format("woff2"),
+    url("/font/OktaNeue/OktaNeue-Regular-latin.woff2") format("woff2"),
     url("/font/OktaNeue/OktaNeue-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
@@ -82,7 +84,7 @@ svg {
 @font-face {
   font-family: "Okta Neue";
   src:
-    url("/font/OktaNeue/OktaNeue-Medium.woff2") format("woff2"),
+    url("/font/OktaNeue/OktaNeue-Medium-latin.woff2") format("woff2"),
     url("/font/OktaNeue/OktaNeue-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;

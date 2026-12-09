@@ -1,10 +1,22 @@
 # Moktubat Jaman
 
-> Freelance Front-End Developer based in Dhaka, Bangladesh, specializing in the MERN stack (MongoDB, Express.js, React, Node.js), with additional expertise in Next.js, TypeScript, and WordPress/Elementor/WooCommerce. Builds modern, sustainable, and high-performing websites.
+> Software Engineer based in Dhaka, Bangladesh, specializing in front-end development with strong expertise in React.js and Next.js. Also builds RESTful APIs with Node.js and Express.js, manages data with MongoDB, and creates WordPress websites with Elementor.
 
 ## About
 
-Moktubat Jaman is a MERN Stack Front-End Developer with experience building
+Moktubat Jaman is a Software Engineer specializing in Front-End Development,
+with strong expertise in React.js and experience building modern, dynamic, and
+responsive web applications. His skills also include developing RESTful APIs,
+managing databases with MongoDB, and building backend solutions using Node.js
+and Express.js. He also has experience in WordPress development, creating
+visually appealing and functional websites with Elementor that let clients
+easily manage and update their sites.
+
+As a team player, he enjoys solving problems, learning new technologies, and
+collaborating with others to deliver efficient, high-quality digital solutions
+with a focus on performance and innovation.
+
+As a MERN stack developer, he has experience building
 RESTful APIs, working with MongoDB for data storage and retrieval, building
 backend systems with Node.js and Express.js, and designing clear, interactive
 user interfaces with React.
@@ -26,8 +38,15 @@ knowledge includes WordPress, Elementor, Next.js, and TypeScript.
 
 ## Pages
 
-- [Home](https://moktubat.vercel.com): Introduction, about, services, selected projects, skills, experience, and process.
-- [Projects](https://moktubat.vercel.comprojects): Full list of case studies and completed work.
+- [Home](https://moktubat.vercel.app/): Introduction, about, services, selected projects, skills, experience, and process.
+- [Projects](https://moktubat.vercel.app/projects): Full list of case studies and completed work.
+
+## Profiles
+
+- GitHub: https://github.com/moktubat
+- LinkedIn: https://www.linkedin.com/in/moktubat/
+- Facebook: https://www.facebook.com/moktubat/
+- X (Twitter): https://x.com/moktubat
 
 ## Contact
 

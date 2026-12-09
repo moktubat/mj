@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
-
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moktubat.vercel.com";
+import { SITE_URL as baseUrl } from "./seo";
 
 export default function robots(): MetadataRoute.Robots {
     return {

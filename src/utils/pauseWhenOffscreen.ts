@@ -1,4 +1,9 @@
-import type { gsap } from "gsap";
+/** Anything that can be paused and resumed: GSAP tweens/timelines, or an adapter around a Web Animation. */
+export interface Pausable {
+  paused(): boolean;
+  pause(): unknown;
+  resume(): unknown;
+}
 
 /**
  * Pauses endless GSAP animations while `target` is outside the viewport and resumes
@@ -12,12 +17,12 @@ import type { gsap } from "gsap";
  */
 export function pauseWhenOffscreen(
   target: Element | null,
-  animations: gsap.core.Animation[],
+  animations: Pausable[],
   rootMargin = "100px 0px",
 ): () => void {
   if (!target || typeof IntersectionObserver === "undefined") return () => {};
 
-  const pausedHere = new Set<gsap.core.Animation>();
+  const pausedHere = new Set<Pausable>();
 
   const io = new IntersectionObserver(
     ([entry]) => {

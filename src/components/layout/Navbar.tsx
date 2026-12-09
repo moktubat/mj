@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, cubicBezier, motion } from 'framer-motion';
+import { AnimatePresence, cubicBezier, LazyMotion, m as motion } from 'framer-motion';
 import Magnetic from '@/components/common/Magnetic';
 import styled from 'styled-components';
 import { breakpoints } from '@/styles/breakpoints';
@@ -10,6 +10,9 @@ import { FONT } from '@/styles/font';
 import Link from 'next/link';
 import { device } from '@/styles/device';
 import { getLenis } from '@/hooks/useLenis';
+
+// The menu's animation code is fetched after the page loads instead of shipping with it.
+const loadMotionFeatures = () => import('@/utils/motionFeatures').then((mod) => mod.default);
 
 /* ─── Animations ─── */
 const menuSlide = {
@@ -40,10 +43,10 @@ const navItems = [
 ];
 
 const socialLinks = [
-  { label: 'LinkedIn', href: '#' },
-  { label: 'GitHub', href: '#' },
-  { label: 'Twitter', href: '#' },
-  { label: 'Resume', href: '#' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/moktubat/' },
+  { label: 'GitHub', href: 'https://github.com/moktubat' },
+  { label: 'Twitter', href: 'https://x.com/moktubat' },
+  { label: 'Resume', href: 'https://drive.google.com/file/d/1L1WMy0F2QvBhxhumRD6W1VNAQ6ZOkveA/view?usp=drive_link' },
 ];
 
 /* ─── Header ─── */
@@ -311,7 +314,7 @@ export default function Navbar() {
 
 
   return (
-    <>
+    <LazyMotion features={loadMotionFeatures}>
       <HeaderBar>
         <LogoWrapper>
           <Logo href="/">
@@ -361,7 +364,12 @@ export default function Navbar() {
                 <SectionHeader>Socials</SectionHeader>
                 <SocialList>
                   {socialLinks.map((item) => (
-                    <SocialLink key={item.label} href={item.href}>
+                    <SocialLink
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {item.label}
                     </SocialLink>
                   ))}
@@ -375,6 +383,6 @@ export default function Navbar() {
           </Menu>
         )}
       </AnimatePresence>
-    </>
+    </LazyMotion>
   );
 }
