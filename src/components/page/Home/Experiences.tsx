@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import styled from "styled-components";
 import Image from "next/image";
 import { FONT } from "@/styles/font";
@@ -14,12 +14,16 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const ORANGE = "#ff5948";
+const INK = "#1e1e1e";
+
 /* ================= SECTION ================= */
 
 const CareerSection = styled.section`
   background: #d9d9d9;
   padding: 100px 10px;
-  overflow: hidden;
+  /* clip (not hidden) so the sticky intro column keeps working */
+  overflow: clip;
 
   @media ${device.md} { padding: 80px 10px; }
   @media ${device.sm} { padding: 60px 10px; }
@@ -28,246 +32,317 @@ const CareerSection = styled.section`
 const CareerContainer = styled.div`
   max-width: 1320px;
   margin: 0 auto;
-  overflow: hidden;
-`;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(40px, 5vw, 64px);
+  align-items: start;
 
-const IntroSection = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 40px;
-  
-  @media ${device.md} { 
-    flex-direction: column-reverse; 
-    align-items: flex-start; 
-    gap: 8px; 
-    margin-bottom: 32px; 
+  @media ${device.lg} {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 `;
 
-const SubTitle = styled.h2`
-  color: #1e1e1e;
-  font-family: ${FONT.alphaLyrae};
-  font-size: 72px;
-  font-weight: 500;
-  line-height: 84px;
-  text-transform: uppercase;
+/* ================= LEFT: INTRO ================= */
 
-  @media ${device.lg} { font-size: 60px; line-height: 70px; }
-  @media ${device.md} { font-size: 44px; line-height: 52px; }
-  @media ${device.sm} { font-size: 32px; line-height: 38px; }
+const IntroColumn = styled.div`
+  position: sticky;
+  top: 120px;
+
+  @media ${device.lg}, ${device.shortLandscape}, (max-height: 640px) {
+    position: static;
+  }
 `;
 
-const Title = styled.p`
-  color: #ff5948;
+const Label = styled.p`
+  color: ${ORANGE};
   font-family: ${FONT.oktaNeue};
   font-size: 20px;
+  margin-bottom: 24px;
+
+  @media ${device.sm} { font-size: 16px; margin-bottom: 16px; }
 `;
 
-/* ================= LIST ================= */
+const Heading = styled.h2`
+  color: ${INK};
+  font-family: ${FONT.alphaLyrae};
+  /* Scales with the column so "JOURNEY" never overflows on small laptops */
+  font-size: clamp(56px, 6.6vw, 96px);
+  font-weight: 500;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 
-const ExperienceList = styled.div`
+  span { display: block; }
+
+  @media ${device.lg} { font-size: clamp(40px, 8.5vw, 72px); }
+  @media ${device.xs} { font-size: 36px; }
+`;
+
+const RESUME_URL =
+  "https://drive.google.com/file/d/1L1WMy0F2QvBhxhumRD6W1VNAQ6ZOkveA/view?usp=drive_link";
+
+/* Same look and hover as the "Explore Projects" button in Projects.tsx */
+const CtaText = styled.span`
+  color: #fff;
+  text-align: center;
+  font-family: ${FONT.oktaNeue};
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+  padding: 16px 20px;
+  border-radius: 100px;
+  background: ${ORANGE};
+
+  @media ${device.sm} {
+    font-size: 15px;
+    padding: 12px 16px;
+  }
+`;
+
+const CtaIcon = styled.span`
   display: flex;
-  flex-direction: column;
-  gap: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 4px 100px 100px 100px;
+  background: ${ORANGE};
+  width: 56px;
+  height: 56px;
+  transition:
+    border-radius 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+    background 0.35s ease,
+    box-shadow 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+
+  svg {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  @media ${device.sm} {
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+
+    svg { width: 18px; height: 18px; }
+  }
 `;
 
-/* ================= GRID LAYOUT ================= */
-
-const ExperienceRow = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 80px 1fr;
+const CtaButton = styled.a`
+  display: inline-flex;
   align-items: center;
-  gap: 32px;
+  gap: 4px;
+  margin-top: 40px;
+  text-decoration: none;
+  cursor: pointer;
 
-  @media ${device.lg} { gap: 20px; }
+  @media (hover: hover) {
+    &:hover ${CtaIcon} {
+      border-radius: 100px 4px 100px 100px;
+      background: #ff6a5b;
+      box-shadow: 0 10px 24px rgba(255, 89, 72, 0.18);
+    }
+
+    &:hover ${CtaIcon} svg { transform: rotate(90deg); }
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${ORANGE};
+    outline-offset: 4px;
+    border-radius: 100px;
+  }
+
+  @media ${device.lg} { margin-top: 28px; }
+  @media ${device.sm} { margin-top: 24px; }
+`;
+
+const ArrowIconSVG = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M17 17L7 7M7 7V17M7 7H17" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/* ================= RIGHT: JOB LIST ================= */
+
+const JobList = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid ${INK};
+`;
+
+const JobItem = styled.li`
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 40px;
+  padding: 40px 0 48px;
+
+  @media ${device.xl} {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  @media ${device.lg} {
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 40px;
+  }
 
   @media ${device.md} {
     grid-template-columns: 1fr;
-    row-gap: 12px;
+    gap: 20px;
+    padding: 32px 0 36px;
+  }
+
+  @media ${device.sm} {
+    gap: 16px;
+    padding: 24px 0 28px;
   }
 `;
 
-/* ================= ROLE INFO ================= */
-
-const RoleInfo = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-  will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  @media ${device.sm} { gap: 12px; }
+/* Top border as its own element so it can draw in on scroll. */
+const TopLine = styled.span`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: ${INK};
+  transform-origin: left center;
 `;
 
-const NumberBox = styled.div`
-  background: #ff5948;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-family: ${FONT.oktaNeue};
-  font-size: 24px;
-  font-weight: 500;
-  will-change: background-color, color;
-  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  @media ${device.sm} { width: 44px; height: 44px; font-size: 18px; }
-`;
-
-const TextGroup = styled.div`
+const MetaColumn = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  overflow: hidden;
+  align-items: flex-start;
+  gap: 20px;
+
+  @media ${device.md} {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+`;
+
+const Period = styled.p`
+  color: #6a6a6a;
+  font-family: ${FONT.oktaNeue};
+  font-size: 18px;
+  line-height: 1.4;
+  white-space: nowrap;
+  padding-top: 8px;
+
+  @media ${device.md} { padding-top: 0; font-size: 16px; }
+  @media ${device.sm} { font-size: 15px; }
+`;
+
+const LogoBox = styled.div`
+  width: 72px;
+  height: 72px;
+  background: #f3ebf3;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  img { width: 48px; height: 48px; object-fit: contain; }
+
+  @media ${device.md} {
+    width: 56px;
+    height: 56px;
+    img { width: 38px; height: 38px; }
+  }
+
+  @media ${device.sm} {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    img { width: 32px; height: 32px; }
+  }
+`;
+
+const Content = styled.div`
   min-width: 0;
 `;
 
 const RoleTitle = styled.h3`
-  color: #1e1e1e;
-  font-size: 36px;
+  color: ${INK};
   font-family: ${FONT.alphaLyrae};
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.15;
   text-transform: uppercase;
-  line-height: 1.2;
-  transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow-wrap: anywhere;
+  transition: color 0.3s ease;
 
-  @media ${device.lg} { font-size: 30px; }
-  @media ${device.md} { font-size: 26px; }
-  @media ${device.sm} { font-size: 20px; }
+  /* Qualifier such as "(Full-Stack)" always sits on its own line */
+  span { display: block; }
+
+  @media ${device.lg} { font-size: 34px; }
+  @media ${device.md} { font-size: 28px; }
+  @media ${device.sm} { font-size: 22px; }
+  @media ${device.xs} { font-size: 20px; }
 `;
 
-const CompanyName = styled.p`
-  color: #6a6a6a;
+const Company = styled.p`
+  color: ${ORANGE};
+  font-family: ${FONT.oktaNeue};
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+
+  @media ${device.sm} { font-size: 12px; letter-spacing: 0.06em; }
+`;
+
+const BodyLabel = styled.p`
+  color: ${INK};
   font-family: ${FONT.oktaNeue};
   font-size: 16px;
-  line-height: 1.4;
-  will-change: color;
-  transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-weight: 500;
+  margin: 28px 0 14px;
 
-  @media ${device.sm} { font-size: 14px; }
+  @media ${device.sm} { font-size: 15px; margin: 22px 0 12px; }
 `;
 
-/* ================= LOGO ================= */
-
-const LogoBox = styled.div`
-  width: 80px;
-  height: 80px;
-  background: #f3ebf3;
-  border-radius: 12px;
+const PointList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  opacity: 0;
-  transform: scale(0.8);
-  will-change: transform, opacity;
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-direction: column;
+  gap: 10px;
 
-  @media ${device.md} { display: none; }
+  @media ${device.sm} { gap: 8px; }
 `;
 
-/* ================= TIMELINE META ================= */
-
-const TimelineMeta = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  @media ${device.md} {
-    justify-content: flex-start;
-  }
-`;
-
-const TimelineDivider = styled.div`
-  width: 1px;
-  height: 40px;
-  background: #ff5948;
-  flex-shrink: 0;
-  will-change: background-color;
-  transition: background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  @media ${device.md} {
-    display: none;
-  }
-`;
-
-const TimelinePeriod = styled.p`
-  color: #6a6a6a;
-  font-family: ${FONT.oktaNeue};
-  font-size: 24px;
-  white-space: nowrap;
-  transition: color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  @media ${device.lg} { font-size: 20px; }
-  @media ${device.md} { font-size: 16px; }
-  @media ${device.sm} { font-size: 14px; white-space: normal; }
-`;
-
-/* ================= CARD ================= */
-
-const ExperienceCard = styled.div`
-  border: 1px solid #ff5948;
-  padding: 32px;
-  cursor: pointer;
+const PointItem = styled.li`
   position: relative;
-  overflow: hidden;
-  background: transparent;
-  will-change: background-color;
-  transition: background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateZ(0);
-  backface-visibility: hidden;
+  padding-left: 22px;
+  color: #4a4a4a;
+  font-family: ${FONT.oktaNeue};
+  font-size: 17px;
+  line-height: 1.6;
 
-  @media ${device.md} { padding: 20px; }
-  @media ${device.sm} { padding: 16px; }
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 7px;
+    height: 7px;
+    background: ${ORANGE};
+  }
 
-  &:hover {
-    background: #ff5948;
+  @media ${device.sm} { font-size: 15px; line-height: 1.55; padding-left: 18px; }
+  @media ${device.xs} { font-size: 14px; }
+`;
 
-    ${RoleTitle}, ${CompanyName}, ${TimelinePeriod} {
-      color: #fff;
-    }
-
-    ${TimelineDivider} {
-      background: #fff;
-    }
-
-    ${NumberBox} {
-      background: #fff;
-      color: #ff5948;
-    }
-
-    ${LogoBox} {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Card 1 and 3: subtle scale on left, stronger on right */
-    &:nth-child(odd) {
-      ${RoleInfo} {
-        transform: scale(0.95);
-      }
-
-      ${TimelineMeta} {
-        transform: scale(1.05);
-      }
-    }
-
-    /* Card 2: opposite effect */
-    &:nth-child(even) {
-      ${RoleInfo} {
-        transform: scale(1.05);
-      }
-
-      ${TimelineMeta} {
-        transform: scale(0.95);
-      }
-    }
+const HoverableJob = styled(JobItem)`
+  @media (hover: hover) {
+    &:hover ${RoleTitle} { color: ${ORANGE}; }
   }
 `;
 
@@ -276,134 +351,93 @@ const ExperienceCard = styled.div`
 type Experience = {
   id: number;
   title: string;
+  /** Shown on its own line under the title, e.g. "(Full-Stack)". */
+  titleNote?: string;
   company: string;
-  duration: string;
+  period: string;
   logo?: string;
+  points: string[];
 };
 
 const experiences: Experience[] = [
   {
     id: 1,
     title: "Software Engineer",
-    company: "JamRoll Studio - Mirpur DOHS",
-    duration: "Feb 2024 to Present",
+    titleNote: "(Full-Stack)",
+    company: "Jamroll Studio · Mirpur DOHS",
+    period: "2024 to Present",
     logo: "/jamroll.svg",
+    points: [
+      "Built full-stack apps with Next.js, Node.js, and MongoDB.",
+      "Built WooCommerce stores with payment and courier integrations.",
+      "Developed REST APIs and admin dashboards.",
+      "Turned Figma designs into responsive UIs with GSAP.",
+      "Maintained websites, fixed bugs, and improved performance.",
+    ],
   },
   {
     id: 2,
-    title: "Software Engineer",
-    company: "Prayers Connect Inc. - US based company",
-    duration: "Dec 2023 to Jun 2024",
+    title: "Software Engineer Intern",
+    company: "Prayers Connect Inc. · US based company",
+    period: "2023 to 2024",
     logo: "/prayers-connect.png",
+    points: [
+      "Developed frontend features using React.js, Next.js, and TypeScript.",
+      "Built responsive user interfaces with Material UI (MUI).",
+      "Assisted with unit testing and debugging across the codebase.",
+      "Maintained and improved production features.",
+      "Collaborated with an international team following Agile practices.",
+    ],
   },
   {
     id: 3,
     title: "Executive Officer",
-    company: "Technobizz Solutions Limited - Banasree, Dhaka",
-    duration: "Sep 2022 to Jan 2024",
+    titleNote: "(SEO & Web Publishing)",
+    company: "TechnoBizz Solutions Limited · Banasree, Dhaka",
+    period: "2022 to 2024",
     logo: "/technobizz.svg",
+    points: [
+      "Conducted SEO research and implemented optimization strategies.",
+      "Built quality backlinks to improve website ranking and authority.",
+      "Created and optimized SEO-friendly website content.",
+      "Managed website publishing and content uploads.",
+      "Coordinated with publishers to deliver placements on schedule.",
+    ],
   },
 ];
 
 /* ================= COMPONENT ================= */
 
 export default function Experiences() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const labelRef = useRef<HTMLParagraphElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
 
   useIntroReveal(sectionRef, [
-    { ref: titleRef, from: { y: 100, opacity: 0, duration: 1.2, ease: "power4.out" } },
-    { ref: subtitleRef, from: { y: 50, opacity: 0, duration: 1, delay: 0.2, ease: "power4.out" } },
+    { ref: labelRef, from: { y: 30, opacity: 0, duration: 0.8, ease: "power3.out" } },
+    { ref: headingRef, from: { y: 100, opacity: 0, duration: 1.2, delay: 0.1, ease: "power4.out" } },
+    { ref: ctaRef, from: { y: 30, opacity: 0, duration: 0.8, delay: 0.3, ease: "power3.out" } },
   ]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Respect reduced motion: content is simply shown as-is.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const ctx = gsap.context(() => {
-      // Cards animation - load all at once immediately
-      cardsRef.current.forEach((card, index) => {
-        if (card) {
-          gsap.from(card, {
-            opacity: 0,
-            y: 60,
-            duration: 1,
-            delay: 0.4 + index * 0.15,
-            ease: "power3.out",
-          });
-        }
+      // One trigger per job, fired once as it scrolls into view.
+      gsap.utils.toArray<HTMLElement>("[data-job]").forEach((job) => {
+        gsap.timeline({
+          scrollTrigger: { trigger: job, start: "top 85%", once: true },
+          defaults: { ease: "power3.out" },
+        })
+          .from(job.querySelector("[data-line]"), { scaleX: 0, duration: 0.9, ease: "power2.inOut" })
+          .from(job.querySelectorAll("[data-meta]"), { y: 20, opacity: 0, duration: 0.6, stagger: 0.1 }, 0.2)
+          .from(job.querySelectorAll("[data-head]"), { y: 30, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.25)
+          .from(job.querySelectorAll("[data-point]"), { y: 14, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.45);
       });
-
-      // Number boxes animation - on page load
-      const numberBoxes = cardsRef.current
-        .map((card) => card?.querySelector("[data-number]"))
-        .filter(Boolean);
-
-      numberBoxes.forEach((box, index) => {
-        if (box) {
-          gsap.fromTo(
-            box,
-            {
-              scale: 0,
-              rotation: -90,
-            },
-            {
-              scale: 1,
-              rotation: 0,
-              duration: 0.6,
-              delay: 0.6 + index * 0.15,
-              ease: "back.out(1.7)",
-            }
-          );
-        }
-      });
-
-      // Role titles animation - on page load
-      const roleTitles = cardsRef.current
-        .map((card) => card?.querySelector("[data-role]"))
-        .filter(Boolean);
-
-      roleTitles.forEach((title, index) => {
-        if (title) {
-          gsap.fromTo(
-            title,
-            {
-              x: -30,
-              opacity: 0,
-            },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.8,
-              delay: 0.7 + index * 0.15,
-              ease: "power3.out",
-            }
-          );
-        }
-      });
-
-      // Timeline dividers animation - on page load
-      const dividers = cardsRef.current
-        .map((card) => card?.querySelector("[data-divider]"))
-        .filter(Boolean);
-
-      dividers.forEach((divider, index) => {
-        if (divider) {
-          gsap.fromTo(
-            divider,
-            {
-              scaleY: 0,
-            },
-            {
-              scaleY: 1,
-              duration: 0.6,
-              delay: 0.8 + index * 0.15,
-              ease: "power2.out",
-              transformOrigin: "top",
-            }
-          );
-        }
-      });
-    }, sectionRef);
+    }, listRef);
 
     return () => ctx.revert();
   }, []);
@@ -411,49 +445,59 @@ export default function Experiences() {
   return (
     <CareerSection ref={sectionRef}>
       <CareerContainer>
-        <IntroSection>
-          <SubTitle ref={titleRef}>Career Growth Journey</SubTitle>
-          <Title ref={subtitleRef}>[Working Experiences]</Title>
-        </IntroSection>
+        <IntroColumn>
+          <Label ref={labelRef}>[Working Experiences]</Label>
+          <Heading ref={headingRef}>
+            <span>Career</span>
+            <span>Growth</span>
+            <span>Journey</span>
+          </Heading>
+          <CtaButton ref={ctaRef} href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+            <CtaText>View Full Resume</CtaText>
+            <CtaIcon>
+              <ArrowIconSVG />
+            </CtaIcon>
+          </CtaButton>
+        </IntroColumn>
 
-        <ExperienceList>
-          {experiences.map((experience, index) => (
-            <ExperienceCard
-              key={experience.id}
-              ref={(el) => {
-                cardsRef.current[index] = el;
-              }}
-            >
-              <ExperienceRow>
-                <RoleInfo>
-                  <NumberBox data-number>
-                    {experience.id.toString().padStart(2, "0")}
-                  </NumberBox>
-                  <TextGroup>
-                    <RoleTitle data-role>{experience.title}</RoleTitle>
-                    <CompanyName>{experience.company}</CompanyName>
-                  </TextGroup>
-                </RoleInfo>
+        <JobList ref={listRef}>
+          {experiences.map((job) => (
+            <HoverableJob key={job.id} data-job>
+              <TopLine data-line aria-hidden="true" />
 
-                {experience.logo && (
-                  <LogoBox>
+              <MetaColumn>
+                <Period data-meta>{job.period}</Period>
+                {job.logo && (
+                  <LogoBox data-meta>
                     <Image
-                      src={experience.logo}
-                      alt={`${experience.company} logo`}
-                      width={54}
-                      height={54}
+                      src={job.logo}
+                      alt={`${job.company.split(" · ")[0]} logo`}
+                      width={48}
+                      height={48}
+                      loading="lazy"
                     />
                   </LogoBox>
                 )}
+              </MetaColumn>
 
-                <TimelineMeta>
-                  <TimelineDivider data-divider />
-                  <TimelinePeriod>{experience.duration}</TimelinePeriod>
-                </TimelineMeta>
-              </ExperienceRow>
-            </ExperienceCard>
+              <Content>
+                <RoleTitle data-head>
+                  {job.title}
+                  {job.titleNote && <span>{job.titleNote}</span>}
+                </RoleTitle>
+                <Company data-head>{job.company}</Company>
+                <BodyLabel data-head>Responsibilities &amp; Achievements</BodyLabel>
+                <PointList>
+                  {job.points.map((point) => (
+                    <PointItem key={point} data-point>
+                      {point}
+                    </PointItem>
+                  ))}
+                </PointList>
+              </Content>
+            </HoverableJob>
           ))}
-        </ExperienceList>
+        </JobList>
       </CareerContainer>
     </CareerSection>
   );
