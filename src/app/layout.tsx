@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import PageTransition from "@/components/provider/PageTransition";
 import OnekoCat from "@/components/common/OnekoCat/OnekoCat";
 import CustomCursor from "@/components/CustomCursor";
+import FloatingAssistantLoader from "@/components/assistant/FloatingAssistantLoader";
 
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SOCIAL_IMAGE, SOCIAL_PROFILES } from "./seo";
 
@@ -128,6 +129,7 @@ export default function RootLayout({
         </StyledComponentsRegistry>
         <CustomCursor />
         <OnekoCat />
+        <FloatingAssistantLoader />
       </body>
     </html>
   );
